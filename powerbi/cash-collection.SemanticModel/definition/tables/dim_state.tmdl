@@ -1,0 +1,45 @@
+/// One row per customer state, with the region it belongs to.
+table dim_state
+	lineageTag: 58b6ea99-0ac0-5ca6-b3bc-668835379308
+
+	column customer_state
+		dataType: string
+		isHidden
+		lineageTag: 4aef795f-f5b6-5067-8973-24b8f42d9ef1
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 8290054d-0cc1-57fd-bcd5-3ab2c9544873
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 14c4cad3-fb00-5eb1-b07a-d5d279df0276
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_state = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_state"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"customer_state", "state", "region"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"customer_state", type text},
+				        {"state", type text},
+				        {"region", type text}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,71 @@
+/// One row per day of the fixed calendar range, whole years. The date table the report marks as its calendar; cash is reported on the day it lands.
+table dim_date
+	dataCategory: Time
+	lineageTag: d822ce3f-ff6f-5496-a063-3dfd00d1aa8c
+
+	column date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isKey
+		lineageTag: 7a16bb5d-d18d-5e2b-a805-0970f6ae3295
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 15da4d94-2be6-5e6e-9e4f-5f540f9c6311
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Year and month as 2018-05, so months sort in order.
+	column year_month
+		dataType: string
+		lineageTag: ab1c8784-b7dc-547a-8b30-6b872bf616dc
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday
+		dataType: string
+		lineageTag: 06f1002e-90f1-5fb5-bd24-b76f7af601d5
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: weekday_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 = Monday. Only there to sort the weekday.
+	column weekday_no
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: e26fa1e8-b238-5487-b17c-bd62b266b767
+		summarizeBy: none
+		sourceColumn: weekday_no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_date"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"date", "year", "year_month", "weekday", "weekday_no"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"date", type date},
+				        {"year", Int64.Type},
+				        {"year_month", type text},
+				        {"weekday", type text},
+				        {"weekday_no", Int64.Type}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

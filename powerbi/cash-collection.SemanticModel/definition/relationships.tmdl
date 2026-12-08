@@ -1,0 +1,11 @@
+relationship e2623669-4580-58b9-9055-0254e65c24e4
+	fromColumn: fact_instalment.cash_date
+	toColumn: dim_date.date
+
+relationship f3daac48-12cc-5fe4-b82f-5ad392ce20c9
+	fromColumn: fact_instalment.payment_type
+	toColumn: dim_payment_method.payment_type
+
+relationship 245502bf-852a-5b96-a11e-9da69e39dc52
+	fromColumn: fact_instalment.customer_state
+	toColumn: dim_state.customer_state

@@ -1,0 +1,17 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Warehouse", "fact_instalment", "dim_date", "dim_payment_method", "dim_state"]
+
+ref table fact_instalment
+ref table dim_date
+ref table dim_payment_method
+ref table dim_state
+ref table _Measures

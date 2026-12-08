@@ -1,0 +1,376 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "pg01DailyCash",
+  "displayName": "When does the cash actually arrive?",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 720,
+  "visualInteractions": [
+    {
+      "source": "p1v03Date",
+      "target": "p1v02ReportDate",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v04Method",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v05Region",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v06CashIn",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v07Confirmed",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v08Late",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v09LateRate",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v10CashByDay",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v11ByMethod",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v03Date",
+      "target": "p1v12ByRegion",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v02ReportDate",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v03Date",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v05Region",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v06CashIn",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v07Confirmed",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v08Late",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v09LateRate",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v10CashByDay",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v11ByMethod",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v04Method",
+      "target": "p1v12ByRegion",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v02ReportDate",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v03Date",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v04Method",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v06CashIn",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v07Confirmed",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v08Late",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v09LateRate",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v10CashByDay",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v11ByMethod",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v05Region",
+      "target": "p1v12ByRegion",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v02ReportDate",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v03Date",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v04Method",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v05Region",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v06CashIn",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v07Confirmed",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v08Late",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v09LateRate",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v11ByMethod",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v10CashByDay",
+      "target": "p1v12ByRegion",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v02ReportDate",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v03Date",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v04Method",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v05Region",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v06CashIn",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v07Confirmed",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v08Late",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v09LateRate",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v10CashByDay",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v11ByMethod",
+      "target": "p1v12ByRegion",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v02ReportDate",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v03Date",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v04Method",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v05Region",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v06CashIn",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v07Confirmed",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v08Late",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v09LateRate",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v10CashByDay",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1v12ByRegion",
+      "target": "p1v11ByMethod",
+      "type": "DataFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_pg01DailyCash.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_pg01DailyCash.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -126,3 +126,9 @@ from analytical.cash_by_method where payments_confirmed > 0 order by sort_order;
 - **Dates split into Year, Quarter, Month:** Auto date/time is still on (see `README.md`, before you start).
 - **The May 2018 numbers do not change with the slicer:** the relationship `dim_date[date]` → `fact_instalment[cash_date]` is missing or inactive.
 - **Shares do not add up to 100%:** the tooltip uses `[Share of Cash In %]`, not a quick measure.
+
+## Where each check appears in the Power BI project (`cash-collection.pbip`)
+
+The two pages are the ones in [04-pages.md](04-pages.md); the page tabs are now questions: "When does the cash actually arrive?" (Daily cash) and "What is still due, and who pays late?" (Due and late). The visual numbers (#) are unchanged.
+These are the repo's numbers from the notebook; they have not been compared with a refreshed Power BI Desktop yet.
+

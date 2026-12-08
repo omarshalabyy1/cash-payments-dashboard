@@ -1,0 +1,122 @@
+/// Holds the measures only, apart from the data.
+table _Measures
+	lineageTag: e0e25827-77a9-56b9-9304-975aa6cf7de9
+
+	/// Every payment counted once, however many instalments it has.
+	measure Payments =
+			DISTINCTCOUNT ( fact_instalment[payment_id] )
+		formatString: #,0
+		displayFolder: Cash
+		lineageTag: e81fd236-a20f-510e-a642-e78ea939273d
+
+	/// All money paid, whatever its status.
+	measure 'Total Paid' =
+			SUM ( fact_instalment[amount] )
+		formatString: #,0.00
+		displayFolder: Cash
+		lineageTag: 09c69401-b5e6-57b6-984b-6ec4fff986eb
+
+	/// Money received on or before the report date.
+	measure 'Cash In' =
+			CALCULATE ( [Total Paid], fact_instalment[status] = "Received" )
+		formatString: #,0.00
+		displayFolder: Cash
+		lineageTag: cb96e7a2-c3bc-530a-a68f-8d46e157c8b8
+
+	/// Card instalments that fall after the report date.
+	measure 'Still Due' =
+			CALCULATE ( [Total Paid], fact_instalment[status] = "Due" )
+		formatString: #,0.00
+		displayFolder: Cash
+		lineageTag: 87247009-1bdb-5242-be50-fdb1156b6f01
+
+	/// Payments that were never confirmed.
+	measure 'Never Paid' =
+			CALCULATE ( [Total Paid], fact_instalment[status] = "Never paid" )
+		formatString: #,0.00
+		displayFolder: Cash
+		lineageTag: 1bfc7dbd-8bfb-5a89-8ff7-5f480a657c55
+
+	/// This bar's share of the cash in shown across the bars; the slicers still apply.
+	measure 'Share of Cash In %' =
+			VAR _CashIn = [Cash In]
+			VAR _AllCashIn =
+			    CALCULATE (
+			        [Cash In],
+			        ALLSELECTED ( dim_payment_method ),
+			        ALLSELECTED ( dim_state )
+			    )
+			RETURN
+			    DIVIDE ( _CashIn, _AllCashIn )
+		formatString: 0.0%
+		displayFolder: Cash
+		lineageTag: cab9c981-56fc-5e94-bacd-de94a96fe23d
+
+	/// Payments confirmed in the period: instalment 1 is counted on the day the payment was confirmed.
+	measure 'Payments Confirmed' =
+			CALCULATE (
+			    [Payments],
+			    fact_instalment[instalment_no] = 1,
+			    fact_instalment[status] = "Received"
+			)
+		formatString: #,0
+		displayFolder: Cash
+		lineageTag: 785f1327-662c-58c7-bd8a-87811e93b900
+
+	/// Confirmed payments that came more than the allowed days after the order (rules.late_after_days in config/client.yaml).
+	measure 'Late Payments' =
+			CALCULATE ( [Payments Confirmed], fact_instalment[is_late] = TRUE () )
+		formatString: #,0
+		displayFolder: Late
+		lineageTag: c274890c-85f8-5281-946c-31b03d4bd75b
+
+	/// Late payments as a share of the payments confirmed.
+	measure 'Late Rate %' =
+			VAR _Late = [Late Payments]
+			VAR _Confirmed = [Payments Confirmed]
+			RETURN
+			    DIVIDE ( _Late, _Confirmed )
+		formatString: 0.0%
+		displayFolder: Late
+		lineageTag: 5932f542-7038-59eb-a041-d0938826ae57
+
+	/// All the money of the late payments, every instalment.
+	measure 'Late Amount' =
+			CALCULATE ( [Total Paid], fact_instalment[is_late] = TRUE () )
+		formatString: #,0.00
+		displayFolder: Late
+		lineageTag: 297fd684-e83e-5e19-b7e4-bcaca202d98c
+
+	/// The day a payment was confirmed (the day of its first instalment); used in the late payments table.
+	measure 'Confirmed Date' =
+			CALCULATE (
+			    MIN ( fact_instalment[cash_date] ),
+			    fact_instalment[instalment_no] = 1
+			)
+		formatString: d mmm yyyy
+		displayFolder: Late
+		lineageTag: bce24def-48bd-54d1-bdbe-89e88574106b
+
+	/// The last day any payment was confirmed: the same on every page, whatever is selected.
+	measure 'Report Date' =
+			CALCULATE (
+			    MAX ( fact_instalment[cash_date] ),
+			    REMOVEFILTERS (),
+			    fact_instalment[status] = "Received"
+			)
+		formatString: d mmm yyyy
+		displayFolder: Dates
+		lineageTag: 74a5cd1e-f835-5dc8-be33-aa5fdf69c21c
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: f182dd32-0acb-5d3d-bc11-3435653f9dda
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Value", "" )

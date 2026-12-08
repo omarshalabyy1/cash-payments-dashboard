@@ -1,0 +1,8 @@
+expression Warehouse =
+		let
+		    Source = PostgreSQL.Database("127.0.0.1:5434", "cash")
+		in
+		    Source
+	lineageTag: d2093c03-1c41-5c48-b27e-378dfae8701b
+
+	annotation PBI_ResultType = Exception

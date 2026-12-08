@@ -75,9 +75,9 @@ Every number above is computed in [`analysis/analysis.ipynb`](analysis/analysis.
 
 ## 📊 The Power BI report
 
-Two pages on the Semantic layer, the star schema: **Daily cash** (cash in by day, payment method and region, with payments confirmed and the late rate for any date range) and **Due and late** (instalments still due by month, money never paid, and every late payment listed).
+Two pages on the Semantic layer, the star schema, each titled with the owner's question: **When does the cash actually arrive?** (cash in by day, payment method and region, with payments confirmed and the late rate for any date range) and **What is still due, and who pays late?** (instalments still due by month, money never paid, and every late payment listed).
 
-The report is built step by step from [`powerbi/`](powerbi/): every Power Query step, the model, every DAX measure, each visual with its fields, the theme, and the numbers each card must show.
+The report is a finished Power BI Project, [`powerbi/cash-collection.pbip`](powerbi/cash-collection.pbip). [`powerbi/`](powerbi/) also holds every Power Query step, the model, every DAX measure, each visual with its fields, the theme, and the numbers each card must show; [`powerbi/README.md`](powerbi/README.md) says what is checked and what is not.
 
 ## 🏗️ How it is built
 

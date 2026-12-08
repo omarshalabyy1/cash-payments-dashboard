@@ -52,3 +52,4 @@ The Date slicer stays on page 1 only (untick page 2), because page 2 shows the i
 ## Page names
 
 Right-click each page tab > Rename: "Daily cash" and "Due and late".
+In `cash-collection.pbip` the tabs and the visual titles are the owner's questions instead (see [README.md](README.md)); positions, fields and settings are as written here.

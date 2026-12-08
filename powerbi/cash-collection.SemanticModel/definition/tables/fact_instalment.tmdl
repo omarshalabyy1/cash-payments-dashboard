@@ -1,0 +1,124 @@
+/// One row per instalment of a payment: the date its cash lands, its amount, its status and whether the payment was late. The cash rules live in the warehouse, nothing here redefines them.
+table fact_instalment
+	lineageTag: 276aab19-40c7-5e9b-bf50-0a56bd217020
+
+	/// The order id and the payment number of the order, for example abc123-1.
+	column payment_id
+		dataType: string
+		lineageTag: 4321113d-f1e3-50d2-9d76-49c771f1c445
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column instalment_no
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 1a7fb2c6-0efd-51df-9a99-c38932921525
+		summarizeBy: none
+		sourceColumn: instalment_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How many instalments the payment has.
+	column instalments
+		dataType: int64
+		formatString: 0
+		lineageTag: ddf611dc-7cad-5c47-8711-5b66b29c0a4f
+		summarizeBy: none
+		sourceColumn: instalments
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		isHidden
+		lineageTag: cbc51ab1-5d94-5678-a024-68900e516246
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state
+		dataType: string
+		isHidden
+		lineageTag: 85e80521-763c-51ba-a6b3-e2a1a1c9ffe6
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The day the order was placed.
+	column order_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 4a1479e8-e67e-5df5-8ac0-03196a7f2475
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The day this instalment is counted as cash. Empty when the payment was never confirmed.
+	column cash_date
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		lineageTag: 57260c07-1a1c-5609-b431-a6c9c358d0b7
+		summarizeBy: none
+		sourceColumn: cash_date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Money to the cent. Used only through the measures, so it is never summed by mistake.
+	column amount
+		dataType: decimal
+		formatString: #,0.00
+		isHidden
+		lineageTag: d292e68c-2834-5469-9e6d-c07fbe6f80d5
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Received (on or before the report date), Due (after it) or Never paid.
+	column status
+		dataType: string
+		lineageTag: e29f83ed-96bc-5783-966c-83b0f348539c
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True when the payment was confirmed more than the allowed days after the order was placed.
+	column is_late
+		dataType: boolean
+		lineageTag: 6413a710-5d23-5da3-8a78-f9a4c12671fe
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_instalment = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "fact_instalment"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"payment_id", "instalment_no", "instalments", "payment_type", "customer_state", "order_date", "cash_date", "amount", "status", "is_late"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"payment_id", type text},
+				        {"instalment_no", Int64.Type},
+				        {"instalments", Int64.Type},
+				        {"payment_type", type text},
+				        {"customer_state", type text},
+				        {"order_date", type date},
+				        {"cash_date", type date},
+				        {"amount", Currency.Type},
+				        {"status", type text},
+				        {"is_late", type logical}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

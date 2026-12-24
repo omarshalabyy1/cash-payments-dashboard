@@ -1,51 +1,59 @@
 // 03 · Measures
 // For each one: select the _Measures table, Table tools > New measure, paste the block (name = expression),
 // then set the format (Measure tools > Format) and the display folder (Model view > Properties) written above it.
-// The rules behind status and is_late are in the Gold layer, sql/3_gold.sql; no measure redefines them.
-// 12 measures, no calculated columns, no calculated tables.
+// The rules behind status and late are in the Gold layer, sql/3_gold.sql; no measure redefines them.
+// 14 measures, no calculated columns, no calculated tables. Table names: Instalments, Orders, Date, 'Payment Method',
+// 'Instalment Status', State, Region (powerbi/02-model.md).
 //
 // Measures by page (P1 = Daily cash, P2 = Due and late; # = the visual number in 04-pages.md)
-//   Report Date          P1 #2            P2 #2
-//   Cash In              P1 #6, #10, #11, #12
-//   Payments Confirmed   P1 #7, #10 (tooltip)   P2 #9
-//   Late Payments        P1 #8            P2 #9
-//   Late Rate %          P1 #9            P2 #9
-//   Share of Cash In %   P1 #11, #12 (tooltips)
-//   Still Due                             P2 #5, #8
-//   Never Paid                            P2 #6
-//   Late Amount                           P2 #7, #9
-//   Confirmed Date                        P2 #10
-//   Total Paid                            P2 #10 (Amount); also the base of Cash In, Still Due, Never Paid, Late Amount
-//   Payments             not on a visual; the base of Payments Confirmed
+//   Payments                 not on a visual; the base of Payments Confirmed
+//   Total Paid               P2 #10 (Amount); also the base of Cash In, Still Due, Never Paid, Late Amount
+//   Cash In                  P1 #6, #10, #11, #12
+//   Still Due                P2 #5, #8
+//   Never Paid               P2 #6
+//   Share of Cash In %       P1 #11, #12 (tooltips)
+//   Payments Confirmed       P1 #7, #10 (tooltip), P2 #9
+//   Late Payments            P1 #8, P2 #9
+//   Late Rate %              P1 #9, P2 #9
+//   Late Amount              P2 #7, #9
+//   Confirmed Date           P2 #10
+//   Report Date              P1 #2, P2 #2
+//   Cash In by Order Date    no page of the 2-page spec; the order-date role (inactive relationship)
+//   Still Due by Order Date  no page of the 2-page spec; the order-date role (inactive relationship)
 
 
 // ===== Display folder: Cash =====
 
 // Every payment counted once, however many instalments it has.   Format: #,0
 Payments =
-DISTINCTCOUNT ( fact_instalment[payment_id] )
+DISTINCTCOUNT ( Instalments[Payment Id] )
 
 // All money paid, whatever its status.   Format: #,0.00
 Total Paid =
-SUM ( fact_instalment[amount] )
+SUM ( Instalments[Amount] )
 
 // Money received on or before the report date.   Format: #,0.00
 Cash In =
-CALCULATE ( [Total Paid], fact_instalment[status] = "Received" )
+CALCULATE ( [Total Paid], 'Instalment Status'[Status] = "Received" )
 
 // Card instalments that fall after the report date.   Format: #,0.00
 Still Due =
-CALCULATE ( [Total Paid], fact_instalment[status] = "Due" )
+CALCULATE ( [Total Paid], 'Instalment Status'[Status] = "Due" )
 
 // Payments that were never confirmed.   Format: #,0.00
 Never Paid =
-CALCULATE ( [Total Paid], fact_instalment[status] = "Never paid" )
+CALCULATE ( [Total Paid], 'Instalment Status'[Status] = "Never paid" )
 
 // This bar's share of the cash in shown across the bars; the slicers still apply.   Format: 0.0%
 Share of Cash In % =
 VAR _CashIn = [Cash In]
 VAR _AllCashIn =
-    CALCULATE ( [Cash In], ALLSELECTED ( dim_payment_method ), ALLSELECTED ( dim_state ) )
+    CALCULATE (
+        [Cash In],
+        ALLSELECTED ( 'Payment Method' ),
+        ALLSELECTED ( Region ),
+        ALLSELECTED ( State )
+    )
 RETURN
     DIVIDE ( _CashIn, _AllCashIn )
 
@@ -53,16 +61,16 @@ RETURN
 Payments Confirmed =
 CALCULATE (
     [Payments],
-    fact_instalment[instalment_no] = 1,
-    fact_instalment[status] = "Received"
+    Instalments[Instalment No] = 1,
+    'Instalment Status'[Status] = "Received"
 )
 
 
 // ===== Display folder: Late =====
 
-// Confirmed payments that came more than rules.late_after_days (config/client.yaml) after the order.   Format: #,0
+// Confirmed payments that came more than the allowed days after the order (rules.late_after_days in config/client.yaml).   Format: #,0
 Late Payments =
-CALCULATE ( [Payments Confirmed], fact_instalment[is_late] = TRUE () )
+CALCULATE ( [Payments Confirmed], Orders[Confirmed Late] = TRUE () )
 
 // Late payments as a share of the payments confirmed.   Format: 0.0%
 Late Rate % =
@@ -73,11 +81,14 @@ RETURN
 
 // All the money of the late payments, every instalment.   Format: #,0.00
 Late Amount =
-CALCULATE ( [Total Paid], fact_instalment[is_late] = TRUE () )
+CALCULATE ( [Total Paid], Orders[Confirmed Late] = TRUE () )
 
 // The day a payment was confirmed (the day of its first instalment); used in the late payments table.   Format: d mmm yyyy
 Confirmed Date =
-CALCULATE ( MIN ( fact_instalment[cash_date] ), fact_instalment[instalment_no] = 1 )
+CALCULATE (
+    MIN ( Instalments[Cash Date] ),
+    Instalments[Instalment No] = 1
+)
 
 
 // ===== Display folder: Dates =====
@@ -85,7 +96,18 @@ CALCULATE ( MIN ( fact_instalment[cash_date] ), fact_instalment[instalment_no] =
 // The last day any payment was confirmed: the same on every page, whatever is selected.   Format: d mmm yyyy
 Report Date =
 CALCULATE (
-    MAX ( fact_instalment[cash_date] ),
+    MAX ( Instalments[Cash Date] ),
     REMOVEFILTERS (),
-    fact_instalment[status] = "Received"
+    'Instalment Status'[Status] = "Received"
 )
+
+
+// ===== Display folder: Order date =====
+
+// Cash received so far from the orders placed in the period: the Date table is read as the day the order was placed, not the day cash landed. Uses the inactive Order Date relationship.   Format: #,0.00
+Cash In by Order Date =
+CALCULATE ( [Cash In], USERELATIONSHIP ( 'Date'[Date], Instalments[Order Date] ) )
+
+// Card instalments still to come from the orders placed in the period. Uses the inactive Order Date relationship.   Format: #,0.00
+Still Due by Order Date =
+CALCULATE ( [Still Due], USERELATIONSHIP ( 'Date'[Date], Instalments[Order Date] ) )

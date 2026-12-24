@@ -11,22 +11,22 @@ From opening Power BI Desktop to the last screenshot. Tick each step; stop at a 
 ## Power Query ([01-power-query.md](01-power-query.md))
 
 4. Home > Get data > Blank query > Advanced Editor: paste `Warehouse`, Done, rename it `Warehouse`. Credentials: Database, user `warehouse.user` from `config/client.yaml`, password `DB_PASSWORD` from `.env` (demo: `cash`, `cash`). Right-click > untick **Enable load**.
-5. Repeat with `fact_instalment`, `dim_date`, `dim_payment_method`, `dim_state` (Blank query, paste, rename).
+5. Repeat with `Instalments`, `Orders`, `Date`, `Payment Method`, `Instalment Status`, `State`, `Region` (Blank query, paste, rename).
 6. Home > Close & Apply.
-7. **Check C1:** row counts 296,425 / 1,827 / 5 / 27.
+7. **Check C1:** row counts 296,425 / 99,441 / 1,827 / 5 / 3 / 27 / 5.
 8. Home > Enter data: name `_Measures`, Load.
 
 ## Model ([02-model.md](02-model.md))
 
-9. Model view: create the three relationships (dim_date[date] → cash_date, dim_payment_method[payment_type] → payment_type, dim_state[customer_state] → customer_state), one to many, single, active.
-10. `dim_date` > Mark as date table > `date`.
+9. Model view: create the seven relationships of the table in [02-model.md](02-model.md), one to many, single direction: `Date[Date]` to `Instalments[Cash Date]` (active) and to `Instalments[Order Date]` (inactive), then Orders, Payment Method, Instalment Status, State and Region as listed.
+10. `Date` > Mark as date table > `Date`.
 11. Hide the columns in the Hide table.
-12. Sort by column: `weekday` by `weekday_no`, `payment_method` by `sort_order`.
-13. Column formats: the dates `d mmm yyyy`, `instalments` Don't summarize.
+12. Sort by column: `Weekday` by `Weekday No`, `Payment Method` by `Payment Method Key`, `Status` by `Status Key`.
+13. Column formats: the dates `d mmm yyyy`, `Payment Instalments` Don't summarize.
 
 ## Measures ([03-measures.dax](03-measures.dax))
 
-14. Select `_Measures` > New measure, paste the first measure (`Payments`), set its format and display folder. Repeat for all 12, top to bottom.
+14. Select `_Measures` > New measure, paste the first measure (`Payments`), set its format and display folder. Repeat for all 14, top to bottom.
 15. Delete `Column1` from `_Measures`. The table icon turns into a calculator.
 
 ## Theme ([05-theme.json](05-theme.json))

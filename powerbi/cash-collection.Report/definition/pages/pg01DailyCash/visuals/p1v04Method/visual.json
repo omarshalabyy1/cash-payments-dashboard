@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_payment_method"
+                      "Entity": "Payment Method"
                     }
                   },
-                  "Property": "payment_method"
+                  "Property": "Payment Method"
                 }
               },
-              "queryRef": "dim_payment_method.payment_method",
-              "nativeQueryRef": "payment_method",
+              "queryRef": "Payment Method.Payment Method",
+              "nativeQueryRef": "Payment Method",
               "active": true,
               "displayName": "Payment method"
             }

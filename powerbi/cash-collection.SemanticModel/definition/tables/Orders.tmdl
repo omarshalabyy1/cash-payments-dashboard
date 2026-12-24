@@ -1,0 +1,51 @@
+/// Order header. One row per order, with the state of its customer and whether its payment was confirmed late. The late rule lives in the warehouse (Gold layer).
+table Orders
+	lineageTag: 531cce36-0b07-50f8-8af6-f851eca44f0a
+
+	/// Whole-number key of the order (the fact points here).
+	column 'Order Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 026ffa2b-e4a5-56f9-b1ad-3ba6a55114d6
+		summarizeBy: none
+		sourceColumn: order_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The state the customer was in on this order (key to State).
+	column 'State Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a0c865f-2a60-5c21-94cd-bfb006206343
+		summarizeBy: none
+		sourceColumn: state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True when the payment was confirmed more than the allowed days after the order was placed (rules.late_after_days in config/client.yaml). False for an order that was never paid.
+	column 'Confirmed Late'
+		dataType: boolean
+		lineageTag: 2cc8d223-a9e1-5368-8243-c3b51149c161
+		summarizeBy: none
+		sourceColumn: confirmed_late
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_orders"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"order_key", "state_key", "confirmed_late"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"order_key", Int64.Type},
+				        {"state_key", Int64.Type},
+				        {"confirmed_late", type logical}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

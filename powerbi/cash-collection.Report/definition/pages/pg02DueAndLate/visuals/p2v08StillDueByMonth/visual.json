@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "Date"
                     }
                   },
-                  "Property": "year_month"
+                  "Property": "Year Month"
                 }
               },
-              "queryRef": "dim_date.year_month",
-              "nativeQueryRef": "year_month",
+              "queryRef": "Date.Year Month",
+              "nativeQueryRef": "Year Month",
               "active": true,
               "displayName": "Month"
             }
@@ -59,10 +59,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "dim_date"
+                    "Entity": "Date"
                   }
                 },
-                "Property": "year_month"
+                "Property": "Year Month"
               }
             },
             "direction": "Ascending"

@@ -1,0 +1,40 @@
+/// One row per status an instalment can have: Received (on or before the report date), Due (after it) or Never paid.
+table 'Instalment Status'
+	lineageTag: f5f86a61-015f-53b1-b223-1340d2e0d29c
+
+	/// Whole-number key of the status; it also sorts the name.
+	column 'Status Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 68baba58-dfde-59b0-b539-73859e6d825a
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Received, Due or Never paid.
+	column Status
+		dataType: string
+		lineageTag: 41f49d97-6353-5445-8dde-1045524c58ad
+		summarizeBy: none
+		sourceColumn: status
+		sortByColumn: 'Status Key'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Instalment Status' = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_instalment_status"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"status_key", "status"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"status_key", Int64.Type},
+				        {"status", type text}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

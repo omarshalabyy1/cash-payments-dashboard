@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "Date"
                     }
                   },
-                  "Property": "date"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "dim_date.date",
-              "nativeQueryRef": "date",
+              "queryRef": "Date.Date",
+              "nativeQueryRef": "Date",
               "active": true,
               "displayName": "Date"
             }

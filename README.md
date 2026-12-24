@@ -25,7 +25,7 @@ The owner learns how much cash came in only at month end, from a spreadsheet nob
 A small warehouse in PostgreSQL, built in six layers from left to right, that turns every order and payment into one row per instalment, with the cash rules written once in SQL, and a Power BI report on top of it: a daily cash page and a due-and-late page. One command loads it and proves that every total still matches the source. Each layer reads only the layer before it, so a number can be traced back to the file and row it came from.
 
 <p align="center">
-  <img width="100%" src="docs/architecture.drawio.svg" alt="High level architecture: 5 CSV files in data/input/, load.py in Python, PostgreSQL 17 with the Bronze, Silver, Gold, Semantic and Analytical layers, then Power BI with the 4 Semantic tables and a 2-page report; the notebook reads PostgreSQL and draws 3 charts.">
+  <img width="100%" src="docs/architecture.drawio.svg" alt="High level architecture: 5 CSV files in data/input/, load.py in Python, PostgreSQL 17 with the Bronze, Silver, Gold, Semantic and Analytical layers, then Power BI with the 7 Semantic tables and a 2-page report; the notebook reads PostgreSQL and draws 3 charts.">
 </p>
 
 ### 🔁 The mental model: where the money goes
@@ -75,7 +75,7 @@ Every number above is computed in [`analysis/analysis.ipynb`](analysis/analysis.
 
 ## 📊 The Power BI report
 
-Two pages on the Semantic layer, the star schema, each titled with the owner's question: **When does the cash actually arrive?** (cash in by day, payment method and region, with payments confirmed and the late rate for any date range) and **What is still due, and who pays late?** (instalments still due by month, money never paid, and every late payment listed).
+Two pages on the Semantic layer, the model below, each titled with the owner's question: **When does the cash actually arrive?** (cash in by day, payment method and region, with payments confirmed and the late rate for any date range) and **What is still due, and who pays late?** (instalments still due by month, money never paid, and every late payment listed).
 
 The report is a finished Power BI Project, [`powerbi/cash-collection.pbip`](powerbi/cash-collection.pbip). [`powerbi/`](powerbi/) also holds every Power Query step, the model, every DAX measure, each visual with its fields, the theme, and the numbers each card must show; [`powerbi/README.md`](powerbi/README.md) says what is checked and what is not.
 
@@ -83,18 +83,30 @@ The report is a finished Power BI Project, [`powerbi/cash-collection.pbip`](powe
 
 The steps in the order `load.py` runs them, then the report:
 
-![Data flow in 7 steps: Bronze (load.py), Silver, Gold, Semantic star schema with 296,425 instalment rows, Analytical views, the check that all 103,886 payments match the source to the cent, and the report](docs/data-flow.drawio.svg)
+![Data flow in 7 steps: Bronze (load.py), Silver, Gold, Semantic model with 296,425 instalment rows, Analytical views, the check that all 103,886 payments match the source to the cent, and the report](docs/data-flow.drawio.svg)
 
-The Semantic layer, the star schema the report reads:
+The Semantic layer, the model the report reads: one fact (the instalment), the order header, and five small tables, laid out as in Power BI's Model view:
 
-![The star schema: fact_instalment in the middle with dim_date (twice: order date and cash date), dim_payment_method and dim_state, every column with its type and PK/FK marks, 4 foreign keys](docs/star-schema.drawio.svg)
+![The semantic model: Instalments in the middle, Date twice (cash date active, order date dashed), Payment Method, Instalment Status, and the Orders header leading to State and Region; 8 tables and 7 relationships](docs/star-schema.drawio.svg)
+
+| Table | One row per | Rows |
+|---|---|---|
+| `Instalments` (fact) | instalment of a payment | 296,425 |
+| `Orders` (header) | order: its customer's state, whether its payment was confirmed late | 99,441 |
+| `Date` | calendar day, used as cash date (active) and order date (inactive) | 1,827 |
+| `Payment Method` | way of paying | 5 |
+| `Instalment Status` | status: Received, Due, Never paid | 3 |
+| `State` > `Region` | state, then region | 27 and 5 |
+| `_Measures` | holds the 14 measures | |
+
+The data has no many-to-many, so there is no bridge, and the customer id is one per order, so there is no customer table; [`powerbi/02-model.md`](powerbi/02-model.md) says what was checked and why each table is there.
 
 - **Bronze layer** ([`load.py`](load.py)): the five input files in [`data/input/`](data/input/README.md) (orders, payments, customers, and the payment-method and region mapping files) are checked for their columns, then go into schema `bronze` as text, exactly as written, with the file, the row number, the run id and the load time. A row with an empty required value or a value that would not convert goes to `bronze.quarantine` with the reason (0 rows in this data); a missing file or column, an empty file or a key that appears twice stops the load. Every load is logged in `ops.load_log`. Every client value (names, currency, the late threshold, the calendar, colours, file names) comes from [`config/client.yaml`](config/client.yaml) through [`config.py`](config.py).
 - **Silver layer** ([`sql/2_silver.sql`](sql/2_silver.sql)): the same rows typed and keyed; `load.py` stops if a Silver table holds fewer rows than its Bronze table.
 - **Gold layer** ([`sql/3_gold.sql`](sql/3_gold.sql)): the cash rules, `gold.instalment`: one row per instalment, with its cash date, amount, status (Received, Due or Never paid) and late flag.
-- **Semantic layer** ([`sql/4_semantic.sql`](sql/4_semantic.sql)): the star schema, `semantic.fact_instalment` (296,425 rows) from Gold, with `dim_date` (every day of the fixed range `calendar.start` to `calendar.end` in `config/client.yaml`, 2016 to 2020), `dim_payment_method` and `dim_state` (state and region) from Silver. No dimension is built from the fact. The keys are the natural codes, enforced with primary and foreign keys, so a fact row that points at a missing day, method or state fails the load.
+- **Semantic layer** ([`sql/4_semantic.sql`](sql/4_semantic.sql)): the model Power BI imports: `semantic.fact_instalment` (296,425 rows) from Gold, `dim_orders` (the order header, 99,441 rows) from Silver and Gold, `dim_date` (every day of the fixed range `calendar.start` to `calendar.end` in `config/client.yaml`, 2016 to 2020), `dim_payment_method` and `dim_instalment_status` (small tables with whole-number keys), and `dim_state` > `dim_region`. No dimension is built from the fact. Every key is a whole number except the date, enforced with primary and foreign keys, so a fact row that points at a missing order, method, status or day fails the load.
 - **Analytical layer** ([`sql/5_analytical.sql`](sql/5_analytical.sql)): three views over the Semantic layer, cash by payment method, by region and by month, that the notebook and [`powerbi/06-checks.md`](powerbi/06-checks.md) read.
-- **Reporting layer**: [`analysis/analysis.ipynb`](analysis/analysis.ipynb) reads the Semantic and Analytical layers with pandas, re-reads the payments file without the database for an independent total, and draws the charts; the Power BI report in [`powerbi/`](powerbi/) imports the four Semantic tables.
+- **Reporting layer**: [`analysis/analysis.ipynb`](analysis/analysis.ipynb) reads the Semantic and Analytical layers with pandas, re-reads the payments file without the database for an independent total, and draws the charts; the Power BI report in [`powerbi/`](powerbi/) imports the seven Semantic tables.
 - **Check:** `load.py` ends by proving that the Semantic layer holds all 103,886 payments loaded into Bronze and that received + still due + never paid equals their total to the cent; it stops with an error if not. The whole run is one transaction, so a failed run changes nothing.
 
 ## ▶️ Run it

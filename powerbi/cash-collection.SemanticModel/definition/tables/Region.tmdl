@@ -1,0 +1,39 @@
+/// One row per region of the country. The top of the chain Region > State > Order > Instalment.
+table Region
+	lineageTag: 479e905e-068c-55a5-8e02-c97b00dad3cb
+
+	/// Whole-number key of the region (states point here).
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d6ed15c3-2b1d-5db0-aab7-1f4a73ca352a
+		summarizeBy: none
+		sourceColumn: region_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The name of the region, for example Southeast.
+	column Region
+		dataType: string
+		lineageTag: 3f884dde-53ff-5b0c-bed0-d6b55e6a735f
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Region = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_region"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"region_key", "region"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"region_key", Int64.Type},
+				        {"region", type text}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

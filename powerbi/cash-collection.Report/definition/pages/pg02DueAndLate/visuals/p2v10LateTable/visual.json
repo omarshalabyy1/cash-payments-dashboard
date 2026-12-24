@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_instalment"
+                      "Entity": "Instalments"
                     }
                   },
-                  "Property": "payment_id"
+                  "Property": "Payment Id"
                 }
               },
-              "queryRef": "fact_instalment.payment_id",
-              "nativeQueryRef": "payment_id",
+              "queryRef": "Instalments.Payment Id",
+              "nativeQueryRef": "Payment Id",
               "displayName": "Payment"
             },
             {
@@ -35,14 +35,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_instalment"
+                      "Entity": "Instalments"
                     }
                   },
-                  "Property": "order_date"
+                  "Property": "Order Date"
                 }
               },
-              "queryRef": "fact_instalment.order_date",
-              "nativeQueryRef": "order_date",
+              "queryRef": "Instalments.Order Date",
+              "nativeQueryRef": "Order Date",
               "displayName": "Ordered"
             },
             {
@@ -65,14 +65,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_payment_method"
+                      "Entity": "Payment Method"
                     }
                   },
-                  "Property": "payment_method"
+                  "Property": "Payment Method"
                 }
               },
-              "queryRef": "dim_payment_method.payment_method",
-              "nativeQueryRef": "payment_method",
+              "queryRef": "Payment Method.Payment Method",
+              "nativeQueryRef": "Payment Method",
               "displayName": "Method"
             },
             {
@@ -80,14 +80,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_state"
+                      "Entity": "State"
                     }
                   },
-                  "Property": "state"
+                  "Property": "State"
                 }
               },
-              "queryRef": "dim_state.state",
-              "nativeQueryRef": "state",
+              "queryRef": "State.State",
+              "nativeQueryRef": "State",
               "displayName": "State"
             },
             {
@@ -95,14 +95,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_state"
+                      "Entity": "Region"
                     }
                   },
-                  "Property": "region"
+                  "Property": "Region"
                 }
               },
-              "queryRef": "dim_state.region",
-              "nativeQueryRef": "region",
+              "queryRef": "Region.Region",
+              "nativeQueryRef": "Region",
               "displayName": "Region"
             },
             {
@@ -110,14 +110,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_instalment"
+                      "Entity": "Instalments"
                     }
                   },
-                  "Property": "instalments"
+                  "Property": "Payment Instalments"
                 }
               },
-              "queryRef": "fact_instalment.instalments",
-              "nativeQueryRef": "instalments",
+              "queryRef": "Instalments.Payment Instalments",
+              "nativeQueryRef": "Payment Instalments",
               "displayName": "Instalments"
             },
             {
@@ -313,10 +313,10 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "fact_instalment"
+                "Entity": "Orders"
               }
             },
-            "Property": "is_late"
+            "Property": "Confirmed Late"
           }
         },
         "type": "Categorical",
@@ -325,7 +325,7 @@
           "From": [
             {
               "Name": "f",
-              "Entity": "fact_instalment",
+              "Entity": "Orders",
               "Type": 0
             }
           ],
@@ -341,7 +341,7 @@
                             "Source": "f"
                           }
                         },
-                        "Property": "is_late"
+                        "Property": "Confirmed Late"
                       }
                     }
                   ],

@@ -158,11 +158,12 @@ with psycopg.connect(cfg["db_url"]) as conn:
     ).fetchone()
     quarantined = conn.execute("select count(*) from bronze.quarantine").fetchone()[0]
     model_payments, received, due, never_paid = conn.execute("""
-        select count(distinct payment_id),
-               coalesce(sum(amount) filter (where status = 'Received'), 0),
-               coalesce(sum(amount) filter (where status = 'Due'), 0),
-               coalesce(sum(amount) filter (where status = 'Never paid'), 0)
-        from semantic.fact_instalment
+        select count(distinct f.payment_id),
+               coalesce(sum(f.amount) filter (where s.status = 'Received'), 0),
+               coalesce(sum(f.amount) filter (where s.status = 'Due'), 0),
+               coalesce(sum(f.amount) filter (where s.status = 'Never paid'), 0)
+        from semantic.fact_instalment f
+        join semantic.dim_instalment_status s on s.status_key = f.status_key
     """).fetchone()
 
     print(f"payments: source {source_payments:,}, model {model_payments:,}; rows in bronze.quarantine: {quarantined:,}")

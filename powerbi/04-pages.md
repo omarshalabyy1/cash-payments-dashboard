@@ -13,10 +13,10 @@ What came in, by day, payment method and region.
 | # | Visual | X, Y, W, H | Fields | Settings |
 |---|---|---|---|---|
 | 1 | Text box | 24, 16, 600, 48 | "Daily cash" | Segoe UI Semibold 20, colour: second data colour (theme colour 2) |
-| 2 | Card | 1040, 12, 216, 56 | `[Report Date]` as "Report date" | Display units None; category label on |
-| 3 | Slicer | 24, 76, 400, 56 | `Date[Date]` as "Date" | Style: Between (a date range); format `d mmm yyyy`; not synced |
-| 4 | Slicer | 440, 76, 260, 56 | `'Payment Method'[Payment Method]` as "Payment method" | Style: Dropdown; Selection: Single select off (multi-select with Ctrl), Select all on; synced |
-| 5 | Slicer | 716, 76, 260, 56 | `State[Region]` as "Region" | Style: Dropdown; Selection: Single select off (multi-select with Ctrl), Select all on; synced |
+| 2 | Card | 1040, 8, 216, 76 | `[Report Date]` as "Report date" | Display units None; category label on |
+| 3 | Slicer | 24, 76, 400, 68 | `Date[Date]` as "Date" | Style: Between (a date range); format `d mmm yyyy`; not synced |
+| 4 | Slicer | 440, 76, 260, 68 | `'Payment Method'[Payment Method]` as "Payment method" | Style: Dropdown; Selection: Single select off (multi-select with Ctrl), Select all on; synced |
+| 5 | Slicer | 716, 76, 260, 68 | `State[Region]` as "Region" | Style: Dropdown; Selection: Single select off (multi-select with Ctrl), Select all on; synced |
 | 6 | Card | 24, 148, 296, 100 | `[Cash In]` as "Cash in" | Millions, 2 decimals |
 | 7 | Card | 336, 148, 296, 100 | `[Payments Confirmed]` as "Payments confirmed" | Display units None |
 | 8 | Card | 648, 148, 296, 100 | `[Late Payments]` as "Late payments" | Display units None |
@@ -33,9 +33,9 @@ What is still to come on card instalments, what was never paid, and which paymen
 | # | Visual | X, Y, W, H | Fields | Settings |
 |---|---|---|---|---|
 | 1 | Text box | 24, 16, 600, 48 | "Due and late" | Segoe UI Semibold 20, colour: second data colour (theme colour 2) |
-| 2 | Card | 1040, 12, 216, 56 | `[Report Date]` as "Report date" | Same as page 1 |
-| 3 | Slicer | 24, 76, 260, 56 | `'Payment Method'[Payment Method]` as "Payment method" | Same as page 1 #4; synced |
-| 4 | Slicer | 300, 76, 260, 56 | `State[Region]` as "Region" | Same as page 1 #5; synced |
+| 2 | Card | 1040, 8, 216, 76 | `[Report Date]` as "Report date" | Same as page 1 |
+| 3 | Slicer | 24, 76, 260, 68 | `'Payment Method'[Payment Method]` as "Payment method" | Same as page 1 #4; synced |
+| 4 | Slicer | 300, 76, 260, 68 | `State[Region]` as "Region" | Same as page 1 #5; synced |
 | 5 | Card | 24, 148, 400, 100 | `[Still Due]` as "Still due on instalments" | Millions, 2 decimals |
 | 6 | Card | 440, 148, 400, 100 | `[Never Paid]` as "Never paid" | Thousands, 1 decimal |
 | 7 | Card | 856, 148, 400, 100 | `[Late Amount]` as "Money in late payments" | Thousands, 1 decimal |

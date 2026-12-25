@@ -143,11 +143,11 @@ table _Measures
 	/// The late payment as a bar against the biggest one in the list.
 	measure 'Late Amount Bar SVG' =
 			VAR _top = CALCULATE ( MAXX ( VALUES ( Instalments[Payment Id] ), [Total Paid] ), ALLSELECTED () )
-			VAR _w = ROUND ( 520 * DIVIDE ( [Total Paid], _top ), 0 )
+			VAR _w = ROUND ( 320 * DIVIDE ( [Total Paid], _top ), 0 )
 			RETURN
 			    IF (
 			        ISINSCOPE ( Instalments[Payment Id] ),
-			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='530' height='14' viewBox='0 0 530 14'><rect x='0' y='2' width='520' height='10' rx='4' fill='%23E5E7EB'/><rect x='0' y='2' width='" & _w & "' height='10' rx='4' fill='%23C2410C'/></svg>"
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='330' height='14' viewBox='0 0 330 14'><rect x='0' y='2' width='320' height='10' rx='4' fill='%23E5E7EB'/><rect x='0' y='2' width='" & _w & "' height='10' rx='4' fill='%23C2410C'/></svg>"
 			    )
 		dataCategory: ImageUrl
 		displayFolder: SVG

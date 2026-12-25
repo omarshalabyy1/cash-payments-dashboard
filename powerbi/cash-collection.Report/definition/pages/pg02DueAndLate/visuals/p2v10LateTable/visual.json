@@ -211,7 +211,7 @@
             "imageWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "530D"
+                  "Value": "330D"
                 }
               }
             }

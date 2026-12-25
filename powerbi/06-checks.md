@@ -185,7 +185,7 @@ from f group by 1 order by 1;
 ## Where each check appears in the Power BI project (`cash-collection.pbip`)
 
 The two pages are the ones in [04-pages.md](04-pages.md); the page tabs are now questions: "When does the cash actually arrive?" (Daily cash) and "What is still due, and who pays late?" (Due and late). The visual numbers (#) are unchanged.
-These are the repo's numbers from the notebook; they have not been compared with a refreshed Power BI Desktop yet.
+These are the repo's numbers from the notebook; on 2026-12-25 the cards and charts were compared with the report refreshed in Power BI Desktop, with no slicer selected: they match.
 
 ## After the redesign (2026-12-09)
 

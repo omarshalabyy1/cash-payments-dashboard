@@ -26,7 +26,9 @@ The hero visuals have an accent bar on their card. Titles by visual number (the 
 
 Checked on the files, after the redesign: `pbip_check.py` (0 errors, 0 warnings), `validate_pbip.py` (0 errors), `python powerbi/check_model.py` (every field a visual, filter or sort uses exists in the model; every table, column and measure described, 49 of 49; every table used), `python analysis/baseline.py` (the new tables joined back together give every baseline figure, to the cent, and the keys of `sql/4_semantic.sql` hold), and the `pbip-validator` agent (see `state.md`).
 
-**Not checked: nothing has been opened in Power BI Desktop.** Free RAM was 2.4 to 3.9 GB (the rule asks for more than 6 GB), Docker was not running, and the Olist files, `.env` and the warehouse are not on the machine that built this. So no refresh ran and no screenshot exists. The numbers in [06-checks.md](06-checks.md) are the repo's own, from `analysis/analysis.ipynb`, and were recomputed from the CSV files by `analysis/baseline.py` (no database). The DAX measures were not run; the SQL against PostgreSQL (`python load.py`) and the notebook re-run are pending Docker.
+**Checked with the real data on 2026-12-25.** `python load.py` loaded the Olist files into PostgreSQL 17 and ended with `check passed`: 296,425 instalments, 16,008,872.12 paid, 14,415,391.61 cash in, 103,711 payments confirmed, 2,301 late. The report was then opened and refreshed in Power BI Desktop on a CSV export of the same warehouse tables: no table or measure error, and the cards, the payment method and region charts and the late rate table show the numbers of [06-checks.md](06-checks.md) (C2, C4, C5 and the page 2 cards). The pages are in `docs/screenshots/`.
+
+**Not checked:** the database sign-in in Desktop (the refresh read CSV exports, not PostgreSQL directly), the check with the date slicer on May 2018 (C3), and the tooltips.
 
 ## Your steps
 

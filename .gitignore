@@ -4,3 +4,7 @@ data/input/*.csv
 !data/input/regions.csv
 .ipynb_checkpoints/
 __pycache__/
+
+# Power BI project: the saved cache is GB-sized and local
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

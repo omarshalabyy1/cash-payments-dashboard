@@ -1,0 +1,40 @@
+/// One row per way of paying, with its readable name, in the order the report shows them.
+table 'Payment Method'
+	lineageTag: b6aeb1f5-3fe1-51f9-9aef-091f621c6d52
+
+	/// Whole-number key of the payment method; it also sorts the name.
+	column 'Payment Method Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c1a611c3-43e7-5320-bbca-e6830847a8f3
+		summarizeBy: none
+		sourceColumn: payment_method_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The name of the way of paying, for example Credit card.
+	column 'Payment Method'
+		dataType: string
+		lineageTag: dfc6cbe5-a3d5-58ac-aa1a-5bf49a9c97f4
+		summarizeBy: none
+		sourceColumn: payment_method
+		sortByColumn: 'Payment Method Key'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Payment Method' = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_payment_method"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"payment_method_key", "payment_method"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"payment_method_key", Int64.Type},
+				        {"payment_method", type text}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

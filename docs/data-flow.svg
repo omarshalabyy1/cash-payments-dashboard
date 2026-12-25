@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" role="img" aria-label="Data flow, table by table, left to right through six layers: 5 input files load into 5 Bronze tables as text (orders 99,441, order_payments 103,886, customers 99,441, payment_methods 5, regions 27 rows; 0 refused to bronze.quarantine; ops.load_log records 5 rows per load). Silver types and keys the same rows. Gold turns every payment into one row per instalment, gold.instalment (296,425 rows), with late_after_days from config/client.yaml. Semantic builds fact_instalment (296,425) from Gold, dim_date (1,827 days, 2016 to 2020) from the calendar setting, and dim_payment_method (5) and dim_state (27) from Silver. Analytical has cash_by_month (44 months), cash_by_method and cash_in_by_region. Reporting: the notebook reads Semantic and Analytical, Power BI imports the four Semantic tables into two pages.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590" role="img" aria-label="Data flow, table by table, left to right through six layers: 5 input files load into 5 Bronze tables as text (orders 99,441, order_payments 103,886, customers 99,441, payment_methods 5, regions 27 rows; 0 refused to bronze.quarantine; ops.load_log records 5 rows per load). Silver types and keys the same rows. Gold turns every payment into one row per instalment, gold.instalment (296,425 rows), with late_after_days from config/client.yaml. Semantic builds fact_instalment (296,425) and dim_instalment_status (3) from Gold, dim_orders (99,441) from Silver and Gold, dim_date (1,827 days, 2016 to 2020) from the calendar setting, and dim_payment_method (5), dim_state (27) and dim_region (5) from Silver. Analytical has cash_by_month (44 months), cash_by_method and cash_in_by_region. Reporting: the notebook reads Semantic and Analytical, Power BI imports the seven Semantic tables into two pages.">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#64748B"/>
@@ -47,6 +47,9 @@
   <line x1="294" y1="377" x2="497" y2="377" class="edge" marker-end="url(#arrow)"/>
   <line x1="294" y1="419" x2="497" y2="419" class="edge" marker-end="url(#arrow)"/>
   <line x1="568" y1="184" x2="568" y2="191" class="edge" marker-end="url(#arrow)"/>
+  <path d="M464 284 C481 284 481 251 497 251" class="edge" marker-end="url(#arrow)"/>
+  <line x1="294" y1="335" x2="497" y2="335" class="edge" marker-end="url(#arrow)"/>
+  <path d="M294 428 C395 428 395 461 497 461" class="edge" marker-end="url(#arrow)"/>
   <!-- Semantic to Analytical -->
   <path d="M638 209 C655 209 655 204.5 671 204.5" class="edge" marker-end="url(#arrow)"/>
   <path d="M638 284 C655 284 655 213.5 671 213.5" class="edge" marker-end="url(#arrow)"/>
@@ -54,6 +57,9 @@
   <path d="M638 377 C655 377 655 297.5 671 297.5" class="edge" marker-end="url(#arrow)"/>
   <path d="M638 302 C655 302 655 372.5 671 372.5" class="edge" marker-end="url(#arrow)"/>
   <path d="M638 419 C655 419 655 381.5 671 381.5" class="edge" marker-end="url(#arrow)"/>
+  <path d="M638 251 C655 251 655 222 671 222" class="edge" marker-end="url(#arrow)"/>
+  <path d="M638 335 C655 335 655 306 671 306" class="edge" marker-end="url(#arrow)"/>
+  <path d="M638 461 C655 461 655 390 671 390" class="edge" marker-end="url(#arrow)"/>
 
   <rect x="20" y="150" width="120" height="34" rx="7" fill="#F8FAFC" stroke="#3B82F6" stroke-width="1.3" stroke-dasharray="4 3"/><text x="30" y="165" class="name">quarantine</text><text x="30" y="179" class="count">0 rows refused</text>
   <rect x="20" y="192" width="120" height="34" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3" stroke-dasharray="4 3"/><text x="30" y="207" class="name">ops.load_log</text><text x="30" y="221" class="count">5 rows per load</text>
@@ -74,21 +80,24 @@
 
   <rect x="498" y="150" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#64748B" stroke-width="1.3" stroke-dasharray="4 3"/><text x="508" y="165" class="name">calendar: 2016 to 2020</text><text x="508" y="179" class="count">config/client.yaml</text>
   <rect x="498" y="192" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="207" class="name">dim_date</text><text x="508" y="221" class="count">1,827 rows</text>
+  <rect x="498" y="234" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="249" class="name">dim_instalment_status</text><text x="508" y="263" class="count">3 rows</text>
   <rect x="498" y="276" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="291" class="name">fact_instalment</text><text x="508" y="305" class="count">296,425 rows</text>
+  <rect x="498" y="318" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="333" class="name">dim_orders</text><text x="508" y="347" class="count">99,441 rows</text>
   <rect x="498" y="360" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="375" class="name">dim_payment_method</text><text x="508" y="389" class="count">5 rows</text>
   <rect x="498" y="402" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="417" class="name">dim_state</text><text x="508" y="431" class="count">27 rows</text>
+  <rect x="498" y="444" width="140" height="34" rx="7" fill="#F8FAFC" stroke="#14B8A6" stroke-width="1.3"/><text x="508" y="459" class="name">dim_region</text><text x="508" y="473" class="count">5 rows</text>
 
   <rect x="672" y="192" width="146" height="34" rx="7" fill="#F8FAFC" stroke="#A855F7" stroke-width="1.3"/><text x="682" y="207" class="name">cash_by_month</text><text x="682" y="221" class="count">44 rows</text>
   <rect x="672" y="276" width="146" height="34" rx="7" fill="#F8FAFC" stroke="#A855F7" stroke-width="1.3"/><text x="682" y="291" class="name">cash_by_method</text><text x="682" y="305" class="count">5 rows</text>
   <rect x="672" y="360" width="146" height="34" rx="7" fill="#F8FAFC" stroke="#A855F7" stroke-width="1.3"/><text x="682" y="375" class="name">cash_in_by_region</text><text x="682" y="389" class="count">5 rows</text>
 
-  <!-- Reporting: the notebook reads Analytical and Semantic; Power BI imports the four Semantic tables -->
+  <!-- Reporting: the notebook reads Analytical and Semantic; Power BI imports the seven Semantic tables -->
   <path d="M818 192 H826 V394 H818" class="edge" stroke="#A855F7"/>
   <line x1="826" y1="289" x2="851" y2="289" class="edge" marker-end="url(#arrow)"/>
-  <path d="M498 444 V450 H638 V444" class="edge" stroke="#14B8A6"/>
-  <path d="M568 450 V478 H851" class="edge" marker-end="url(#arrow)"/>
-  <path d="M836 478 V336 Q836 330 842 330 H851" class="edge" marker-end="url(#arrow)"/>
-  <text x="682" y="471" class="count">4 tables</text>
+  <path d="M498 486 V492 H638 V486" class="edge" stroke="#14B8A6"/>
+  <path d="M568 492 V520 H851" class="edge" marker-end="url(#arrow)"/>
+  <path d="M836 520 V336 Q836 330 842 330 H851" class="edge" marker-end="url(#arrow)"/>
+  <text x="682" y="513" class="count">7 tables</text>
   <rect x="852" y="276" width="128" height="64" rx="7" fill="#F8FAFC" stroke="#22C55E" stroke-width="1.3"/><text x="862" y="294" class="name">notebook</text><text x="862" y="310" class="count">every README number</text>
   <rect x="852" y="440" width="128" height="90" rx="10" fill="#F8FAFC" stroke="#22C55E" stroke-width="1.3"/><text x="862" y="458" class="name" font-weight="700">Power BI</text>
   <rect x="860" y="468" width="112" height="22" rx="11" fill="#DCFCE7"/><text x="916" y="483" class="count" style="fill:#14532D" text-anchor="middle">Daily cash</text>

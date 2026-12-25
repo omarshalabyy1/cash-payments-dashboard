@@ -1,0 +1,20 @@
+relationship e4bf6611-46fb-5321-9005-d13d342de1af
+	fromColumn: Instalments.'Cash Date'
+	toColumn: Date.Date
+
+relationship 79bc4bf9-89a9-5c2e-813d-fc3d04cfe0de
+	isActive: false
+	fromColumn: Instalments.'Order Date'
+	toColumn: Date.Date
+
+relationship 344cff89-9d7d-5a2c-a315-a413a9af5ffd
+	fromColumn: Instalments.'Payment Method Key'
+	toColumn: 'Payment Method'.'Payment Method Key'
+
+relationship 5c26a837-3538-5f1e-a956-7847d7d19e44
+	fromColumn: Instalments.'Status Key'
+	toColumn: 'Instalment Status'.'Status Key'
+
+relationship 9a966582-168d-5a25-92b9-18a1de4ca9b6
+	fromColumn: Instalments.'State Key'
+	toColumn: State.'State Key'

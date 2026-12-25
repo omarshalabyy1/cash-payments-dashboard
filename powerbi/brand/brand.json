@@ -1,0 +1,27 @@
+{
+  "client": "Cash collection",
+  "source": "config/client.yaml report.colours (no client logo)",
+  "accent": "#2563EB",
+  "dark": "#0E1630",
+  "soft": "#E7EEFF",
+  "data_colors": [
+    "#0E1630",
+    "#8DB0FF",
+    "#4A5675",
+    "#1D4FD7",
+    "#C7D7FE"
+  ],
+  "good": "#15803D",
+  "neutral": "#4A5675",
+  "bad": "#C2410C",
+  "text": "#0E1630",
+  "muted": "#4A5675",
+  "page": "#F4F6FB",
+  "accent_on_white_contrast": 5.17,
+  "tints": [
+    "#5C8AF0",
+    "#87A9F4",
+    "#B3C8F8",
+    "#D8E3FB"
+  ]
+}

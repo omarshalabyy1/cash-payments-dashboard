@@ -1,25 +1,25 @@
 # 01 · Power Query
 
-Five queries: one connection query, and four that load the star schema from the Semantic layer (schema `semantic`).
-For each one: Home > Get data > Blank query, then Home > Advanced Editor, paste the code, Done, and rename the query (right-click > Rename) to the name in the heading.
+Six queries: one connection query, and five that load the model from the Semantic layer (schema `semantic`), one per table. `Instalments` and `State` each run one SQL query that joins a lookup table in, so the model is a star; the first time, Power BI asks **Permission is required to run this native database query** > **Run**. The measures live in a sixth table, `_Measures`. For each one: Home > Get data > Blank query, then Home > Advanced Editor, paste the code, Done, and rename the query (right-click > Rename) to the name in the heading.
 
 The server, database and user are the `warehouse` values in `config/client.yaml`; the code below has the demo values (port 5434, `cash`). For a client, change them in the Warehouse query only.
-The first time, Power BI asks for credentials: choose **Database**, user = `warehouse.user`, password = `DB_PASSWORD` in `.env` (demo: `cash` and `cash`).
+The first time, Power BI asks for credentials: choose **Database**, user = `warehouse.user`, password = `DB_PASSWORD` in `.env`.
 If it asks about encryption, choose to connect without it (the database runs only on your laptop).
 
 | Query | Load | Rows | Why |
 |---|---|---|---|
 | Warehouse | No (Enable load off) | | The connection, written once so every table uses the same server |
-| fact_instalment | Yes | 296,425 | The fact table |
-| dim_date | Yes | 1,827 | The calendar, built in SQL from the fixed range in `config/client.yaml`, so the notebook and the report share one |
-| dim_payment_method | Yes | 5 | Readable method names and their order |
-| dim_state | Yes | 27 | State names and the region each belongs to |
+| Instalments | Yes | 296,425 | The fact: one row per instalment, with its customer's state and late flag |
+| Date | Yes | 1,827 | The calendar, built in SQL from the fixed range in `config/client.yaml`; used as cash date and as order date |
+| Payment Method | Yes | 5 | Readable method names, in the report's order |
+| Instalment Status | Yes | 3 | Received, Due, Never paid |
+| State | Yes | 27 | State names, each with its region |
 
-No column is renamed: the names come from the warehouse, so a query, a measure and the SQL checks all use the same words.
+Columns are renamed in the model, not in the query: each model column names the warehouse column it reads (`sourceColumn`), so a query, a measure and the SQL checks use the warehouse words and the report uses Title Case.
 
 ## Warehouse (connection only, do not load)
 
-The connection to the warehouse, written once. Right-click the query and untick **Enable load**, so it does not become a table.
+Right-click the query and untick **Enable load**, so it does not become a table.
 
 ```m
 let
@@ -28,44 +28,32 @@ in
     Source
 ```
 
-## fact_instalment (load)
+## Instalments (load)
 
-One row per instalment of a payment. `order_id` is left out: `payment_id` already holds it and the report never uses it.
+Fact. One row per instalment of a payment: the day its cash lands, its amount, its status, its customer's state and whether the payment was confirmed late. The cash rules live in the warehouse (Gold layer); nothing here redefines them.
 
 ```m
 let
-    Source = Warehouse,
-    Navigation = Source{[Schema = "semantic", Item = "fact_instalment"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {
-        "payment_id", "instalment_no", "instalments", "payment_type", "customer_state",
-        "order_date", "cash_date", "amount", "status", "is_late"
-    }),
-    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+    Source = Value.NativeQuery(Warehouse, "SELECT f.payment_id, f.instalment_no, f.instalments, o.state_key, f.payment_method_key, f.status_key, f.order_date, f.cash_date, f.amount, o.confirmed_late FROM semantic.fact_instalment f JOIN semantic.dim_orders o ON o.order_key = f.order_key"),
+    #"Changed Type" = Table.TransformColumnTypes(Source, {
         {"payment_id", type text},
         {"instalment_no", Int64.Type},
         {"instalments", Int64.Type},
-        {"payment_type", type text},
-        {"customer_state", type text},
+        {"state_key", Int64.Type},
+        {"payment_method_key", Int64.Type},
+        {"status_key", Int64.Type},
         {"order_date", type date},
         {"cash_date", type date},
         {"amount", Currency.Type},
-        {"status", type text},
-        {"is_late", type logical}
+        {"confirmed_late", type logical}
     })
 in
     #"Changed Type"
 ```
 
-| Step | What it does |
-|---|---|
-| Source | Starts from the Warehouse connection |
-| Navigation | Opens the table `semantic.fact_instalment` |
-| Selected Columns | Keeps the ten columns the model needs |
-| Changed Type | Sets each type; `amount` is Fixed decimal number (`Currency.Type`) so money adds up to the cent |
+## Date (load)
 
-## dim_date (load)
-
-One row per day of the fixed range `calendar.start` to `calendar.end` in `config/client.yaml` (demo: 1 Jan 2016 to 31 Dec 2020). It covers the first order (4 Sep 2016) and the last instalment (3 May 2020); it is never read from the fact table.
+One row per day of the fixed calendar range, whole years. The date table the report marks as its calendar, used twice: for the day cash lands (active) and for the day an order was placed (inactive).
 
 ```m
 let
@@ -83,35 +71,49 @@ in
     #"Changed Type"
 ```
 
-## dim_payment_method (load)
+## Payment Method (load)
 
-One row per payment type (5 rows).
+One row per way of paying, with its readable name, in the order the report shows them.
 
 ```m
 let
     Source = Warehouse,
     Navigation = Source{[Schema = "semantic", Item = "dim_payment_method"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {"payment_type", "payment_method", "sort_order"}),
+    #"Selected Columns" = Table.SelectColumns(Navigation, {"payment_method_key", "payment_method"}),
     #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
-        {"payment_type", type text},
-        {"payment_method", type text},
-        {"sort_order", Int64.Type}
+        {"payment_method_key", Int64.Type},
+        {"payment_method", type text}
     })
 in
     #"Changed Type"
 ```
 
-## dim_state (load)
+## Instalment Status (load)
 
-One row per customer state (27 rows), with its region.
+One row per status an instalment can have: Received (on or before the report date), Due (after it) or Never paid.
 
 ```m
 let
     Source = Warehouse,
-    Navigation = Source{[Schema = "semantic", Item = "dim_state"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {"customer_state", "state", "region"}),
+    Navigation = Source{[Schema = "semantic", Item = "dim_instalment_status"]}[Data],
+    #"Selected Columns" = Table.SelectColumns(Navigation, {"status_key", "status"}),
     #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
-        {"customer_state", type text},
+        {"status_key", Int64.Type},
+        {"status", type text}
+    })
+in
+    #"Changed Type"
+```
+
+## State (load)
+
+One row per state of the country, with the region it belongs to.
+
+```m
+let
+    Source = Value.NativeQuery(Warehouse, "SELECT s.state_key, s.state, r.region FROM semantic.dim_state s JOIN semantic.dim_region r ON r.region_key = s.region_key"),
+    #"Changed Type" = Table.TransformColumnTypes(Source, {
+        {"state_key", Int64.Type},
         {"state", type text},
         {"region", type text}
     })
@@ -119,7 +121,7 @@ in
     #"Changed Type"
 ```
 
-Then Home > Close & Apply. Expected row counts (Table view, bottom left): fact_instalment 296,425; dim_date 1,827; dim_payment_method 5; dim_state 27.
+Then Home > Close & Apply. Expected row counts (Table view, bottom left): Instalments 296,425; Date 1,827; Payment Method 5; Instalment Status 3; State 27.
 
 ## _Measures (load)
 

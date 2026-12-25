@@ -1,0 +1,130 @@
+/// Fact. One row per instalment of a payment: the day its cash lands, its amount, its status, its customer's state and whether the payment was confirmed late. The cash rules live in the warehouse (Gold layer); nothing here redefines them.
+table Instalments
+	lineageTag: a24362be-3e3f-5ce6-8d9f-f4c596c60640
+
+	/// The order id and the payment number of the order, for example abc123-1. Repeats on every instalment of the payment.
+	column 'Payment Id'
+		dataType: string
+		lineageTag: c1e0b991-e1e3-593d-aadb-383724bd8985
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 for the first instalment of a payment, 2 for the second, and so on. Instalment 1 is the day the payment was confirmed.
+	column 'Instalment No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5c08696b-8327-5419-99b3-bddaf03251d5
+		summarizeBy: none
+		sourceColumn: instalment_no
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How many instalments the payment has.
+	column 'Payment Instalments'
+		dataType: int64
+		formatString: 0
+		lineageTag: a74fa31f-9624-5ab2-93ac-b27d7a38fccc
+		summarizeBy: none
+		sourceColumn: instalments
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The state the customer was in on this order (key to State). The source holds one customer record per order, and some people appear under two states, so the state is a fact of the order.
+	column 'State Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a0c865f-2a60-5c21-94cd-bfb006206343
+		summarizeBy: none
+		sourceColumn: state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True when the payment was confirmed more than the allowed days after the order was placed (rules.late_after_days in config/client.yaml). False for a payment that was never confirmed.
+	column 'Confirmed Late'
+		dataType: boolean
+		lineageTag: 2cc8d223-a9e1-5368-8243-c3b51149c161
+		summarizeBy: none
+		sourceColumn: confirmed_late
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How the payment was made (key to Payment Method).
+	column 'Payment Method Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5d7941f3-5983-5790-b434-5eb9de786173
+		summarizeBy: none
+		sourceColumn: payment_method_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Received, Due or Never paid (key to Instalment Status).
+	column 'Status Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5acc1eb3-877d-5ac7-8455-9a21a88ee6f6
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The day the order was placed (key to Date, the second role: the relationship is inactive and only the Order Date measures use it). The late payments table also shows it.
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 90cb64ec-e61f-5f2d-93c6-3cc10a0ef410
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The day this instalment is counted as cash (key to Date, the active role). Empty when the payment was never confirmed.
+	column 'Cash Date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 07ced78c-6285-5bb1-9d0a-7a8950cd9b11
+		summarizeBy: none
+		sourceColumn: cash_date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Money to the cent. Used only through the measures, so it is never summed by mistake.
+	column Amount
+		dataType: decimal
+		isHidden
+		formatString: #,0.00
+		lineageTag: ea1a0680-d7db-5b38-8764-256f39b00767
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Instalments = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(Warehouse, "SELECT f.payment_id, f.instalment_no, f.instalments, o.state_key, f.payment_method_key, f.status_key, f.order_date, f.cash_date, f.amount, o.confirmed_late FROM semantic.fact_instalment f JOIN semantic.dim_orders o ON o.order_key = f.order_key"),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {
+				        {"payment_id", type text},
+				        {"instalment_no", Int64.Type},
+				        {"instalments", Int64.Type},
+				        {"state_key", Int64.Type},
+				        {"payment_method_key", Int64.Type},
+				        {"status_key", Int64.Type},
+				        {"order_date", type date},
+				        {"cash_date", type date},
+				        {"amount", Currency.Type},
+				        {"confirmed_late", type logical}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

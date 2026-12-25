@@ -1,0 +1,74 @@
+/// One row per day of the fixed calendar range, whole years. The date table the report marks as its calendar, used twice: for the day cash lands (active) and for the day an order was placed (inactive).
+table Date
+	dataCategory: Time
+	lineageTag: 60144812-e0e7-55ad-8437-d01fba29f430
+
+	/// The calendar day.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: b372a576-2b6f-568f-a72f-54a14dd3b1f3
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: be74d263-1c82-5722-b8c1-ebc1b08af259
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Year and month as 2018-05, so months sort in order.
+	column 'Year Month'
+		dataType: string
+		lineageTag: 97ac5c16-5c39-59a4-964f-7da7ef9073aa
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Short weekday name, sorted Monday to Sunday.
+	column Weekday
+		dataType: string
+		lineageTag: a235a9a6-18da-55eb-92e3-0e8e9714e1e9
+		summarizeBy: none
+		sourceColumn: weekday
+		sortByColumn: 'Weekday No'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 = Monday. Only there to sort the weekday.
+	column 'Weekday No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4fd66c9a-5280-5f94-8c60-e0b3e1068236
+		summarizeBy: none
+		sourceColumn: weekday_no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Warehouse,
+				    Navigation = Source{[Schema = "semantic", Item = "dim_date"]}[Data],
+				    #"Selected Columns" = Table.SelectColumns(Navigation, {"date", "year", "year_month", "weekday", "weekday_no"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				        {"date", type date},
+				        {"year", Int64.Type},
+				        {"year_month", type text},
+				        {"weekday", type text},
+				        {"weekday_no", Int64.Type}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

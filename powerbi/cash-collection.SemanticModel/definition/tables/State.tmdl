@@ -1,0 +1,47 @@
+/// One row per state of the country, with the region it belongs to.
+table State
+	lineageTag: d5f93476-7eba-5264-8d49-10a5783356e7
+
+	/// Whole-number key of the state (instalments point here).
+	column 'State Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cff98920-3f24-5aa8-99c2-722dbc5aca1a
+		summarizeBy: none
+		sourceColumn: state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The name of the state.
+	column State
+		dataType: string
+		lineageTag: 85d51bab-edf7-5ee8-a693-5fbd55f87615
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The name of the region, for example Southeast.
+	column Region
+		dataType: string
+		lineageTag: 3f884dde-53ff-5b0c-bed0-d6b55e6a735f
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition State = m
+		mode: import
+		source =
+				let
+				    Source = Value.NativeQuery(Warehouse, "SELECT s.state_key, s.state, r.region FROM semantic.dim_state s JOIN semantic.dim_region r ON r.region_key = s.region_key"),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {
+				        {"state_key", Int64.Type},
+				        {"state", type text},
+				        {"region", type text}
+				    })
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

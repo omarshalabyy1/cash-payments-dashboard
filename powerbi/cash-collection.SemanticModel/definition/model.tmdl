@@ -9,13 +9,11 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["Warehouse", "Instalments", "Orders", "Date", "Payment Method", "Instalment Status", "State", "Region"]
+annotation PBI_QueryOrder = ["Warehouse", "Instalments", "Date", "Payment Method", "Instalment Status", "State"]
 
 ref table Instalments
-ref table Orders
 ref table Date
 ref table 'Payment Method'
 ref table 'Instalment Status'
 ref table State
-ref table Region
 ref table _Measures

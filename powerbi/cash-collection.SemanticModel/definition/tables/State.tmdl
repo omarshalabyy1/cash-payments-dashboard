@@ -1,8 +1,8 @@
-/// One row per state, with the region it belongs to. Level 2 of the chain Region > State > Order > Instalment.
+/// One row per state of the country, with the region it belongs to.
 table State
 	lineageTag: d5f93476-7eba-5264-8d49-10a5783356e7
 
-	/// Whole-number key of the state (orders point here).
+	/// Whole-number key of the state (instalments point here).
 	column 'State Key'
 		dataType: int64
 		isHidden
@@ -22,14 +22,12 @@ table State
 
 		annotation SummarizationSetBy = Automatic
 
-	/// The region this state is in (key to Region).
-	column 'Region Key'
-		dataType: int64
-		isHidden
-		formatString: 0
-		lineageTag: 59ac4d67-21d1-5566-8838-aca93063584e
+	/// The name of the region, for example Southeast.
+	column Region
+		dataType: string
+		lineageTag: 3f884dde-53ff-5b0c-bed0-d6b55e6a735f
 		summarizeBy: none
-		sourceColumn: region_key
+		sourceColumn: region
 
 		annotation SummarizationSetBy = Automatic
 
@@ -37,13 +35,11 @@ table State
 		mode: import
 		source =
 				let
-				    Source = Warehouse,
-				    Navigation = Source{[Schema = "semantic", Item = "dim_state"]}[Data],
-				    #"Selected Columns" = Table.SelectColumns(Navigation, {"state_key", "state", "region_key"}),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				    Source = Value.NativeQuery(Warehouse, "SELECT s.state_key, s.state, r.region FROM semantic.dim_state s JOIN semantic.dim_region r ON r.region_key = s.region_key"),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {
 				        {"state_key", Int64.Type},
 				        {"state", type text},
-				        {"region_key", Int64.Type}
+				        {"region", type text}
 				    })
 				in
 				    #"Changed Type"

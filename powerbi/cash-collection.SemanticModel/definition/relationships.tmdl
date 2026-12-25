@@ -1,35 +1,20 @@
-// Cash is reported on the day it lands (the active date role).
 relationship e4bf6611-46fb-5321-9005-d13d342de1af
 	fromColumn: Instalments.'Cash Date'
 	toColumn: Date.Date
 
-// The day the order was placed (the inactive date role, used with USERELATIONSHIP).
 relationship 79bc4bf9-89a9-5c2e-813d-fc3d04cfe0de
 	isActive: false
 	fromColumn: Instalments.'Order Date'
 	toColumn: Date.Date
 
-// An instalment belongs to the order it pays.
-relationship 7d157a7a-01d6-52dd-8d52-3da627f27c1a
-	fromColumn: Instalments.'Order Key'
-	toColumn: Orders.'Order Key'
-
-// Slice the money by method.
 relationship 344cff89-9d7d-5a2c-a315-a413a9af5ffd
 	fromColumn: Instalments.'Payment Method Key'
 	toColumn: 'Payment Method'.'Payment Method Key'
 
-// Slice the money by status.
 relationship 5c26a837-3538-5f1e-a956-7847d7d19e44
 	fromColumn: Instalments.'Status Key'
 	toColumn: 'Instalment Status'.'Status Key'
 
-// An order carries the state of its customer.
 relationship 9a966582-168d-5a25-92b9-18a1de4ca9b6
-	fromColumn: Orders.'State Key'
+	fromColumn: Instalments.'State Key'
 	toColumn: State.'State Key'
-
-// A state belongs to a region.
-relationship 442aa17e-c157-5f68-b73f-d538e5a7840d
-	fromColumn: State.'Region Key'
-	toColumn: Region.'Region Key'

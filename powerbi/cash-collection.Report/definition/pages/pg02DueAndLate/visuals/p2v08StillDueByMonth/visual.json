@@ -10,7 +10,7 @@
     "tabOrder": 2000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "areaChart",
     "query": {
       "queryState": {
         "Category": {
@@ -278,7 +278,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Column chart of the card instalments still due, month by month'"
+                  "Value": "'Area chart of the card instalments still due, month by month'"
                 }
               }
             }

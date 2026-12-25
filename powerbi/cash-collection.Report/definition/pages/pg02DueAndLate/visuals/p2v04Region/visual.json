@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Region"
+                      "Entity": "State"
                     }
                   },
                   "Property": "Region"
                 }
               },
-              "queryRef": "Region.Region",
+              "queryRef": "State.Region",
               "nativeQueryRef": "Region",
               "active": true,
               "displayName": "Region"

@@ -37,7 +37,7 @@ Why #10 is None: the table is a list to read, not a filter.
 |---|---|
 | Report level | None |
 | Page level, both pages | None |
-| Visual level | Page 2 #10 Late table: `Orders[Confirmed Late]` is True |
+| Visual level | Page 2 #10 Late table: `Instalments[Confirmed Late]` is True |
 
 ## Slicer sync
 

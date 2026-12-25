@@ -11,14 +11,14 @@ From opening Power BI Desktop to the last screenshot. Tick each step; stop at a 
 ## Power Query ([01-power-query.md](01-power-query.md))
 
 4. Home > Get data > Blank query > Advanced Editor: paste `Warehouse`, Done, rename it `Warehouse`. Credentials: Database, user `warehouse.user` from `config/client.yaml`, password `DB_PASSWORD` from `.env` (demo: `cash`, `cash`). Right-click > untick **Enable load**.
-5. Repeat with `Instalments`, `Orders`, `Date`, `Payment Method`, `Instalment Status`, `State`, `Region` (Blank query, paste, rename).
+5. Repeat with `Instalments`, `Date`, `Payment Method`, `Instalment Status`, `State` (Blank query, paste, rename).
 6. Home > Close & Apply.
-7. **Check C1:** row counts 296,425 / 99,441 / 1,827 / 5 / 3 / 27 / 5.
+7. **Check C1:** row counts 296,425 / 1,827 / 5 / 3 / 27.
 8. Home > Enter data: name `_Measures`, Load.
 
 ## Model ([02-model.md](02-model.md))
 
-9. Model view: create the seven relationships of the table in [02-model.md](02-model.md), one to many, single direction: `Date[Date]` to `Instalments[Cash Date]` (active) and to `Instalments[Order Date]` (inactive), then Orders, Payment Method, Instalment Status, State and Region as listed.
+9. Model view: create the five relationships of the table in [02-model.md](02-model.md), one to many, single direction: `Date[Date]` to `Instalments[Cash Date]` (active) and to `Instalments[Order Date]` (inactive), then Payment Method, Instalment Status and State as listed.
 10. `Date` > Mark as date table > `Date`.
 11. Hide the columns in the Hide table.
 12. Sort by column: `Weekday` by `Weekday No`, `Payment Method` by `Payment Method Key`, `Status` by `Status Key`.

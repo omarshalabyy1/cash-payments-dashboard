@@ -4,7 +4,7 @@ The numbers were captured once, before the model was redesigned (`--capture`), a
 rebuild, the default run recomputes them from the redesigned Semantic tables and fails if one differs.
 
     python analysis/baseline.py --capture   # Gold rules replayed from data/input/*.csv  -> powerbi/baseline.json
-    python analysis/baseline.py             # the Semantic tables of sql/4_semantic.sql, joined back to one flat list, vs baseline.json
+    python analysis/baseline.py             # the model's partition queries over sql/4_semantic.sql, joined back to one flat list, vs baseline.json
     python analysis/baseline.py --counts    # row count of every model table -> powerbi/numbers.json
 
 No PostgreSQL and no Docker: the repo's own SQL files (sql/2_silver.sql, 3_gold.sql, 4_semantic.sql) run on DuckDB after a few
@@ -23,6 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "powerbi" / "baseline.json"
 NUMBERS = ROOT / "powerbi" / "numbers.json"
+MODEL = ROOT / "powerbi" / "cash-collection.SemanticModel" / "definition" / "tables"
 CFG = yaml.safe_load((ROOT / "config" / "client.yaml").read_text(encoding="utf-8"))
 
 # input file -> (table, columns the repo reads), as in load.py
@@ -72,18 +73,24 @@ def flat_old(con):
         JOIN silver.regions s USING (customer_state)""")
 
 
+def model_sql(table):
+    """The query the model's partition of `table` runs: its native query, or the whole warehouse table."""
+    text = (MODEL / f"{table}.tmdl").read_text(encoding="utf-8")
+    query = re.search(r'Value\.NativeQuery\(Warehouse, "([^"]*)"', text)
+    return query.group(1) if query else "SELECT * FROM " + ".".join(re.search(r'Schema = "(\w+)", Item = "(\w+)"', text).groups())
+
+
 def flat_new(con):
-    """The new model: the fact and every table around it joined back by key."""
-    con.execute("""
+    """The new model: the fact and every table around it, as the model's queries load them, joined back by key."""
+    con.execute(f"""
         CREATE VIEW flat AS
-        SELECT f.payment_id, f.instalment_no, f.instalments, m.payment_method, s.state_code, s.state, r.region,
-               f.order_date, f.cash_date, f.amount, st.status, o.confirmed_late AS is_late
-        FROM semantic.fact_instalment f
-        JOIN semantic.dim_orders o            ON o.order_key = f.order_key
-        JOIN semantic.dim_state s             ON s.state_key = o.state_key
-        JOIN semantic.dim_region r            ON r.region_key = s.region_key
-        JOIN semantic.dim_payment_method m    ON m.payment_method_key = f.payment_method_key
-        JOIN semantic.dim_instalment_status st ON st.status_key = f.status_key""")
+        SELECT f.payment_id, f.instalment_no, f.instalments, m.payment_method, c.state_code, s.state, s.region,
+               f.order_date, f.cash_date, f.amount, st.status, f.confirmed_late AS is_late
+        FROM ({model_sql("Instalments")}) f
+        JOIN ({model_sql("State")}) s                ON s.state_key = f.state_key
+        JOIN semantic.dim_state c                    ON c.state_key = f.state_key
+        JOIN ({model_sql("Payment Method")}) m       ON m.payment_method_key = f.payment_method_key
+        JOIN ({model_sql("Instalment Status")}) st   ON st.status_key = f.status_key""")
 
 
 # The keys 4_semantic.sql declares for Postgres, tested here because DuckDB cannot add them afterwards.
@@ -239,9 +246,8 @@ if __name__ == "__main__":
         if keys:
             sys.exit(1)
         if "--counts" in sys.argv:
-            names = {"Instalments": "fact_instalment", "Orders": "dim_orders", "Date": "dim_date", "Payment Method": "dim_payment_method",
-                     "Instalment Status": "dim_instalment_status", "State": "dim_state", "Region": "dim_region"}
-            counts = {model: one(con, f"SELECT count(*) FROM semantic.{view}") for model, view in names.items()}
+            tables = ["Instalments", "Date", "Payment Method", "Instalment Status", "State"]
+            counts = {t: one(con, f"SELECT count(*) FROM ({model_sql(t)})") for t in tables}
             NUMBERS.write_text(json.dumps(counts, indent=2), encoding="utf-8")
             print(counts)
         else:

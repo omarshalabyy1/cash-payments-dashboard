@@ -33,7 +33,7 @@ Checked on the files, after the redesign: `pbip_check.py` (0 errors, 0 warnings)
 1. Warehouse: put the three Olist CSV files in `data/input/`, `cp .env.example .env`, `docker compose up -d`, `python load.py` (ends with `check passed`).
 2. Close other heavy apps, then open `powerbi/cash-collection.pbip`. If Desktop shows an error, note the exact message and file and send it back.
 3. Credentials: Database, user `cash`, password = `DB_PASSWORD` from `.env`; if it asks about encryption, connect without it. Home > Refresh.
-4. Table view row counts: Instalments 296,425; Orders 99,441; Date 1,827; Payment Method 5; Instalment Status 3; State 27; Region 5. Then check every card against [06-checks.md](06-checks.md) (C1 to C8; the card numbers are the same, only the labels are questions).
+4. Table view row counts: Instalments 296,425; Date 1,827; Payment Method 5; Instalment Status 3; State 27. Then check every card against [06-checks.md](06-checks.md) (C1 to C8; the card numbers are the same, only the labels are questions).
 5. File > Options > Current file > Data load: Auto date/time unticked (the model sets it; confirm).
 6. Screenshots, one per page, slicers cleared, View > Fit to page, crop to the canvas only (1336 x 740 or larger, no Power BI window, no logos): `docs/screenshots/daily-cash.png` and `docs/screenshots/due-and-late.png`.
 7. Save in Desktop (the `.pbi/cache.abf` it writes is git-ignored), then commit.

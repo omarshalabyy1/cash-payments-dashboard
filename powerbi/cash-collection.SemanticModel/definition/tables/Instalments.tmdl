@@ -1,4 +1,4 @@
-/// Fact. One row per instalment of a payment: the day its cash lands, its amount and its status. The cash rules live in the warehouse (Gold layer); nothing here redefines them.
+/// Fact. One row per instalment of a payment: the day its cash lands, its amount, its status, its customer's state and whether the payment was confirmed late. The cash rules live in the warehouse (Gold layer); nothing here redefines them.
 table Instalments
 	lineageTag: a24362be-3e3f-5ce6-8d9f-f4c596c60640
 
@@ -32,14 +32,23 @@ table Instalments
 
 		annotation SummarizationSetBy = Automatic
 
-	/// The order this payment belongs to (key to Orders).
-	column 'Order Key'
+	/// The state the customer was in on this order (key to State). The source holds one customer record per order, and some people appear under two states, so the state is a fact of the order.
+	column 'State Key'
 		dataType: int64
 		isHidden
 		formatString: 0
-		lineageTag: cc7e3e0b-ef9a-5a97-9196-461189d13c0f
+		lineageTag: 0a0c865f-2a60-5c21-94cd-bfb006206343
 		summarizeBy: none
-		sourceColumn: order_key
+		sourceColumn: state_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True when the payment was confirmed more than the allowed days after the order was placed (rules.late_after_days in config/client.yaml). False for a payment that was never confirmed.
+	column 'Confirmed Late'
+		dataType: boolean
+		lineageTag: 2cc8d223-a9e1-5368-8243-c3b51149c161
+		summarizeBy: none
+		sourceColumn: confirmed_late
 
 		annotation SummarizationSetBy = Automatic
 
@@ -102,19 +111,18 @@ table Instalments
 		mode: import
 		source =
 				let
-				    Source = Warehouse,
-				    Navigation = Source{[Schema = "semantic", Item = "fact_instalment"]}[Data],
-				    #"Selected Columns" = Table.SelectColumns(Navigation, {"payment_id", "instalment_no", "instalments", "order_key", "payment_method_key", "status_key", "order_date", "cash_date", "amount"}),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+				    Source = Value.NativeQuery(Warehouse, "SELECT f.payment_id, f.instalment_no, f.instalments, o.state_key, f.payment_method_key, f.status_key, f.order_date, f.cash_date, f.amount, o.confirmed_late FROM semantic.fact_instalment f JOIN semantic.dim_orders o ON o.order_key = f.order_key"),
+				    #"Changed Type" = Table.TransformColumnTypes(Source, {
 				        {"payment_id", type text},
 				        {"instalment_no", Int64.Type},
 				        {"instalments", Int64.Type},
-				        {"order_key", Int64.Type},
+				        {"state_key", Int64.Type},
 				        {"payment_method_key", Int64.Type},
 				        {"status_key", Int64.Type},
 				        {"order_date", type date},
 				        {"cash_date", type date},
-				        {"amount", Currency.Type}
+				        {"amount", Currency.Type},
+				        {"confirmed_late", type logical}
 				    })
 				in
 				    #"Changed Type"

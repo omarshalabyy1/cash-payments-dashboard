@@ -29,13 +29,12 @@ The file also holds cash in per day (640 days), by month of order, by payment me
 
 ## C1 · Row counts after Close & Apply
 
-Table view, row count at the bottom left: Instalments 296,425; Orders 99,441; Date 1,827; Payment Method 5; Instalment Status 3; State 27; Region 5 (also in `numbers.json`).
+Table view, row count at the bottom left: Instalments 296,425; Date 1,827; Payment Method 5; Instalment Status 3; State 27 (also in `numbers.json`).
 
 ```sql
-select (select count(*) from semantic.fact_instalment) as instalments, (select count(*) from semantic.dim_orders) as orders,
+select (select count(*) from semantic.fact_instalment) as instalments,
        (select count(*) from semantic.dim_date) as dates, (select count(*) from semantic.dim_payment_method) as payment_methods,
-       (select count(*) from semantic.dim_instalment_status) as statuses, (select count(*) from semantic.dim_state) as states,
-       (select count(*) from semantic.dim_region) as regions;
+       (select count(*) from semantic.dim_instalment_status) as statuses, (select count(*) from semantic.dim_state) as states;
 ```
 
 ## Page 1 · Daily cash
@@ -180,7 +179,7 @@ from f group by 1 order by 1;
 - **Payments confirmed counts every instalment:** the `instalment_no = 1` filter is missing from the measure.
 - **Dates split into Year, Quarter, Month:** Auto date/time is still on (see `README.md`, before you start).
 - **The May 2018 numbers do not change with the slicer:** the relationship `Date[Date]` → `Instalments[Cash Date]` is missing or inactive.
-- **Shares do not add up to 100%:** the tooltip uses `[Share of Cash In %]`, not a quick measure. If every region bar shows 100%, `ALLSELECTED ( Region )` is missing from that measure.
+- **Shares do not add up to 100%:** the tooltip uses `[Share of Cash In %]`, not a quick measure. If every region bar shows 100%, `ALLSELECTED ( State )` is missing from that measure.
 - **Cash In by Order Date equals Cash In in every month:** the `Order Date` relationship is not the inactive one, or the measure lost its `USERELATIONSHIP`.
 
 ## Where each check appears in the Power BI project (`cash-collection.pbip`)

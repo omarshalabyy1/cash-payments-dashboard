@@ -24,9 +24,9 @@ FONT = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 13)
 BOLD = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 14)
 FACTS = ("Instalments",)
 # top-left corner of every table: Date on top, the fact in the middle, Payment Method on the left, Instalment Status under it,
-# the chain Orders > State > Region going right
+# State on the right
 POS = {"Date": (635, 70), "Instalments": (520, 330), "Payment Method": (150, 330), "Instalment Status": (560, 640),
-       "Orders": (1120, 330), "State": (1420, 330), "Region": (1420, 540), "_Measures": (150, 560)}
+       "State": (1120, 330), "_Measures": (150, 560)}
 ROWS = json.loads((ROOT / "powerbi" / "numbers.json").read_text(encoding="utf-8"))  # table name -> row count
 
 
@@ -145,7 +145,7 @@ def write_diagram(tables, rels, out):
           f'tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="{width}" pageHeight="{height}" math="0" shadow="0">'
           f'<root><mxCell id="0"/><mxCell id="1" parent="0"/>{"".join(cells)}</root></mxGraphModel></diagram></mxfile>')
     text = (f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" '
-            f'aria-label="Semantic model of the cash collection report: the Instalments fact in the middle, linked to Date twice (cash date active, order date inactive), Payment Method, Instalment Status and the Orders header, which leads to State and Region" '
+            f'aria-label="Semantic model of the cash collection report: the Instalments fact in the middle, linked to Date twice (cash date active, order date inactive), Payment Method, Instalment Status and State" '
             f'content="{html.escape(mx, quote=True)}"><rect width="{width}" height="{height}" fill="#FFFFFF"/>'
             f'<text x="40" y="40" font-family="Segoe UI" font-size="26" font-weight="bold" fill="{INK}">{html.escape(title)}</text>'
             f'<text x="40" y="68" font-family="Segoe UI" font-size="13" fill="{MUTED}">{html.escape(key)}</text>{"".join(svg)}</svg>')

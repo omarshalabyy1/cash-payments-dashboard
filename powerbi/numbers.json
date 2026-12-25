@@ -1,9 +1,7 @@
 {
   "Instalments": 296425,
-  "Orders": 99441,
   "Date": 1827,
   "Payment Method": 5,
   "Instalment Status": 3,
-  "State": 27,
-  "Region": 5
+  "State": 27
 }

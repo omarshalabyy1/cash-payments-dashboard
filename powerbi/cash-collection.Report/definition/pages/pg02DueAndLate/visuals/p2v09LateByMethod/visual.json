@@ -94,6 +94,21 @@
               "queryRef": "_Measures.Late Amount",
               "nativeQueryRef": "Late Amount",
               "displayName": "Late amount"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Cash In Trend SVG"
+                }
+              },
+              "queryRef": "_Measures.Cash In Trend SVG",
+              "nativeQueryRef": "Cash In Trend SVG",
+              "displayName": "Cash by month"
             }
           ]
         }
@@ -192,6 +207,26 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "22D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "112D"
                 }
               }
             }

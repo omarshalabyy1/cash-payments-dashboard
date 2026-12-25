@@ -95,13 +95,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Region"
+                      "Entity": "State"
                     }
                   },
                   "Property": "Region"
                 }
               },
-              "queryRef": "Region.Region",
+              "queryRef": "State.Region",
               "nativeQueryRef": "Region",
               "displayName": "Region"
             },
@@ -134,6 +134,21 @@
               "queryRef": "_Measures.Total Paid",
               "nativeQueryRef": "Total Paid",
               "displayName": "Amount"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Late Amount Bar SVG"
+                }
+              },
+              "queryRef": "_Measures.Late Amount Bar SVG",
+              "nativeQueryRef": "Late Amount Bar SVG",
+              "displayName": "Size of the late payment"
             }
           ]
         }
@@ -177,6 +192,26 @@
               "expr": {
                 "Literal": {
                   "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "imageHeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "imageWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "530D"
                 }
               }
             }
@@ -313,7 +348,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Orders"
+                "Entity": "Instalments"
               }
             },
             "Property": "Confirmed Late"
@@ -325,7 +360,7 @@
           "From": [
             {
               "Name": "f",
-              "Entity": "Orders",
+              "Entity": "Instalments",
               "Type": 0
             }
           ],

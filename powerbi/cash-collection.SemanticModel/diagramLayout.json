@@ -55,23 +55,10 @@
           "nodeIndex": "Instalments",
           "nodeLineageTag": "a24362be-3e3f-5ce6-8d9f-f4c596c60640",
           "size": {
-            "height": 298,
+            "height": 324,
             "width": 234
           },
           "zIndex": 4
-        },
-        {
-          "location": {
-            "x": 1030.4,
-            "y": 495.0
-          },
-          "nodeIndex": "Orders",
-          "nodeLineageTag": "531cce36-0b07-50f8-8af6-f851eca44f0a",
-          "size": {
-            "height": 142,
-            "width": 234
-          },
-          "zIndex": 5
         },
         {
           "location": {
@@ -84,24 +71,11 @@
             "height": 116,
             "width": 234
           },
-          "zIndex": 6
+          "zIndex": 5
         },
         {
           "location": {
-            "x": 1306.4,
-            "y": 810.0
-          },
-          "nodeIndex": "Region",
-          "nodeLineageTag": "479e905e-068c-55a5-8e02-c97b00dad3cb",
-          "size": {
-            "height": 116,
-            "width": 234
-          },
-          "zIndex": 7
-        },
-        {
-          "location": {
-            "x": 1306.4,
+            "x": 1030.4,
             "y": 495.0
           },
           "nodeIndex": "State",
@@ -110,7 +84,7 @@
             "height": 142,
             "width": 234
           },
-          "zIndex": 8
+          "zIndex": 6
         }
       ],
       "name": "All tables",

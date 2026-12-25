@@ -1,5 +1,5 @@
--- Semantic layer: the model Power BI imports, one table per kind of thing, built from the Gold layer, the Silver layer
--- and the calendar setting, never from the fact itself:
+-- Semantic layer: the tables Power BI reads, built from the Gold layer, the Silver layer and the calendar setting, never
+-- from the fact itself. The report model is a star: its queries join dim_orders into the fact and dim_region into State.
 --   semantic.fact_instalment        one row per instalment of a payment (the fact)
 --   semantic.dim_orders             one row per order (the header: its customer's state and whether its payment came late)
 --   semantic.dim_date               one row per calendar day (role-played as cash date and as order date)

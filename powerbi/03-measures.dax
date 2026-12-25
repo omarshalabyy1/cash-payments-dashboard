@@ -2,8 +2,8 @@
 // For each one: select the _Measures table, Table tools > New measure, paste the block (name = expression),
 // then set the format (Measure tools > Format) and the display folder (Model view > Properties) written above it.
 // The rules behind status and late are in the Gold layer, sql/3_gold.sql; no measure redefines them.
-// 14 measures, no calculated columns, no calculated tables. Table names: Instalments, Orders, Date, 'Payment Method',
-// 'Instalment Status', State, Region (powerbi/02-model.md).
+// 14 measures, no calculated columns, no calculated tables. Table names: Instalments, Date, 'Payment Method',
+// 'Instalment Status', State (powerbi/02-model.md).
 //
 // Measures by page (P1 = Daily cash, P2 = Due and late; # = the visual number in 04-pages.md)
 //   Payments                 not on a visual; the base of Payments Confirmed
@@ -51,7 +51,6 @@ VAR _AllCashIn =
     CALCULATE (
         [Cash In],
         ALLSELECTED ( 'Payment Method' ),
-        ALLSELECTED ( Region ),
         ALLSELECTED ( State )
     )
 RETURN
@@ -70,7 +69,7 @@ CALCULATE (
 
 // Confirmed payments that came more than the allowed days after the order (rules.late_after_days in config/client.yaml).   Format: #,0
 Late Payments =
-CALCULATE ( [Payments Confirmed], Orders[Confirmed Late] = TRUE () )
+CALCULATE ( [Payments Confirmed], Instalments[Confirmed Late] = TRUE () )
 
 // Late payments as a share of the payments confirmed.   Format: 0.0%
 Late Rate % =
@@ -81,7 +80,7 @@ RETURN
 
 // All the money of the late payments, every instalment.   Format: #,0.00
 Late Amount =
-CALCULATE ( [Total Paid], Orders[Confirmed Late] = TRUE () )
+CALCULATE ( [Total Paid], Instalments[Confirmed Late] = TRUE () )
 
 // The day a payment was confirmed (the day of its first instalment); used in the late payments table.   Format: d mmm yyyy
 Confirmed Date =

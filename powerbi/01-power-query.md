@@ -1,6 +1,6 @@
 # 01 · Power Query
 
-Eight queries: one connection query, and seven that load the model from the Semantic layer (schema `semantic`), one per table. The measures live in a ninth table, `_Measures`. For each one: Home > Get data > Blank query, then Home > Advanced Editor, paste the code, Done, and rename the query (right-click > Rename) to the name in the heading.
+Six queries: one connection query, and five that load the model from the Semantic layer (schema `semantic`), one per table. `Instalments` and `State` each run one SQL query that joins a lookup table in, so the model is a star; the first time, Power BI asks **Permission is required to run this native database query** > **Run**. The measures live in a sixth table, `_Measures`. For each one: Home > Get data > Blank query, then Home > Advanced Editor, paste the code, Done, and rename the query (right-click > Rename) to the name in the heading.
 
 The server, database and user are the `warehouse` values in `config/client.yaml`; the code below has the demo values (port 5434, `cash`). For a client, change them in the Warehouse query only.
 The first time, Power BI asks for credentials: choose **Database**, user = `warehouse.user`, password = `DB_PASSWORD` in `.env`.
@@ -9,13 +9,11 @@ If it asks about encryption, choose to connect without it (the database runs onl
 | Query | Load | Rows | Why |
 |---|---|---|---|
 | Warehouse | No (Enable load off) | | The connection, written once so every table uses the same server |
-| Instalments | Yes | 296,425 | The fact: one row per instalment |
-| Orders | Yes | 99,441 | The order header: state and late flag |
+| Instalments | Yes | 296,425 | The fact: one row per instalment, with its customer's state and late flag |
 | Date | Yes | 1,827 | The calendar, built in SQL from the fixed range in `config/client.yaml`; used as cash date and as order date |
 | Payment Method | Yes | 5 | Readable method names, in the report's order |
 | Instalment Status | Yes | 3 | Received, Due, Never paid |
-| State | Yes | 27 | State names and the region key |
-| Region | Yes | 5 | The five regions |
+| State | Yes | 27 | State names, each with its region |
 
 Columns are renamed in the model, not in the query: each model column names the warehouse column it reads (`sourceColumn`), so a query, a measure and the SQL checks use the warehouse words and the report uses Title Case.
 
@@ -32,40 +30,21 @@ in
 
 ## Instalments (load)
 
-Fact. One row per instalment of a payment: the day its cash lands, its amount and its status. The cash rules live in the warehouse (Gold layer); nothing here redefines them.
+Fact. One row per instalment of a payment: the day its cash lands, its amount, its status, its customer's state and whether the payment was confirmed late. The cash rules live in the warehouse (Gold layer); nothing here redefines them.
 
 ```m
 let
-    Source = Warehouse,
-    Navigation = Source{[Schema = "semantic", Item = "fact_instalment"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {"payment_id", "instalment_no", "instalments", "order_key", "payment_method_key", "status_key", "order_date", "cash_date", "amount"}),
-    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+    Source = Value.NativeQuery(Warehouse, "SELECT f.payment_id, f.instalment_no, f.instalments, o.state_key, f.payment_method_key, f.status_key, f.order_date, f.cash_date, f.amount, o.confirmed_late FROM semantic.fact_instalment f JOIN semantic.dim_orders o ON o.order_key = f.order_key"),
+    #"Changed Type" = Table.TransformColumnTypes(Source, {
         {"payment_id", type text},
         {"instalment_no", Int64.Type},
         {"instalments", Int64.Type},
-        {"order_key", Int64.Type},
+        {"state_key", Int64.Type},
         {"payment_method_key", Int64.Type},
         {"status_key", Int64.Type},
         {"order_date", type date},
         {"cash_date", type date},
-        {"amount", Currency.Type}
-    })
-in
-    #"Changed Type"
-```
-
-## Orders (load)
-
-Order header. One row per order, with the state of its customer and whether its payment was confirmed late. The late rule lives in the warehouse (Gold layer).
-
-```m
-let
-    Source = Warehouse,
-    Navigation = Source{[Schema = "semantic", Item = "dim_orders"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {"order_key", "state_key", "confirmed_late"}),
-    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
-        {"order_key", Int64.Type},
-        {"state_key", Int64.Type},
+        {"amount", Currency.Type},
         {"confirmed_late", type logical}
     })
 in
@@ -128,40 +107,21 @@ in
 
 ## State (load)
 
-One row per state, with the region it belongs to. Level 2 of the chain Region > State > Order > Instalment.
+One row per state of the country, with the region it belongs to.
 
 ```m
 let
-    Source = Warehouse,
-    Navigation = Source{[Schema = "semantic", Item = "dim_state"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {"state_key", "state", "region_key"}),
-    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
+    Source = Value.NativeQuery(Warehouse, "SELECT s.state_key, s.state, r.region FROM semantic.dim_state s JOIN semantic.dim_region r ON r.region_key = s.region_key"),
+    #"Changed Type" = Table.TransformColumnTypes(Source, {
         {"state_key", Int64.Type},
         {"state", type text},
-        {"region_key", Int64.Type}
-    })
-in
-    #"Changed Type"
-```
-
-## Region (load)
-
-One row per region of the country. The top of the chain Region > State > Order > Instalment.
-
-```m
-let
-    Source = Warehouse,
-    Navigation = Source{[Schema = "semantic", Item = "dim_region"]}[Data],
-    #"Selected Columns" = Table.SelectColumns(Navigation, {"region_key", "region"}),
-    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns", {
-        {"region_key", Int64.Type},
         {"region", type text}
     })
 in
     #"Changed Type"
 ```
 
-Then Home > Close & Apply. Expected row counts (Table view, bottom left): Instalments 296,425; Orders 99,441; Date 1,827; Payment Method 5; Instalment Status 3; State 27; Region 5.
+Then Home > Close & Apply. Expected row counts (Table view, bottom left): Instalments 296,425; Date 1,827; Payment Method 5; Instalment Status 3; State 27.
 
 ## _Measures (load)
 

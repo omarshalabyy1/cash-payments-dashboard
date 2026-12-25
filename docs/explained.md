@@ -40,8 +40,8 @@ Think of it like a jar for each month: every payment drops its instalments into 
 | **`COPY`** | The PostgreSQL command that loads a whole CSV file into a table at once. Much faster than inserting rows one by one. |
 | **Fact table** | The big table of events you add up. Here `fact_instalment`: one row per instalment, with its amount. |
 | **Dimension table** | A small lookup table that describes the facts: the dates (`dim_date`), the payment methods (`dim_payment_method`), the statuses (`dim_instalment_status`), the states and their regions (`dim_state`, `dim_region`). You filter and group by them. |
-| **Header table** | One row per order (`dim_orders`): what is true of the whole order, here its customer's state and whether its payment came late. The fact holds the lines: one row per instalment. |
-| **Data model** | One fact table in the middle with the header and the dimension tables around it, linked by keys. It is the standard shape for Power BI reports. See [star-schema.drawio.svg](star-schema.drawio.svg). |
+| **Header table** | One row per order (`dim_orders`): what is true of the whole order, here its customer's state and whether its payment came late. The fact holds the lines: one row per instalment. The report's query copies both onto each line, so the report has no header table. |
+| **Data model** | One fact table in the middle with the dimension tables around it, linked by keys. It is the standard shape for Power BI reports. See [star-schema.drawio.svg](star-schema.drawio.svg). |
 | **Grain** | What one row of a table stands for. The grain of `fact_instalment` is "one instalment of one payment". |
 | **Primary key (PK)** | The column (or columns) that makes each row unique. Two rows can never share it. |
 | **Foreign key (FK)** | A column that must point to an existing row in another table. If a payment uses a method that is not in `dim_payment_method`, the load stops. |
@@ -128,11 +128,9 @@ Two things that can look wrong but are not:
 | **1,827 rows** | star-schema.drawio.svg | Days in `dim_date`: every day of the years 2016 to 2020, the fixed range `calendar.start` to `calendar.end` in `config/client.yaml`. It covers the first order (4 Sep 2016) and the last instalment (3 May 2020). |
 | **44 rows** | data-flow.svg | Months in `analytical.cash_by_month`: every month with money received or still due. |
 | **5 rows** | star-schema.drawio.svg | Payment methods in `dim_payment_method`: credit card, boleto, voucher, debit card and "not defined" (3 payments of 0.00 in the source). |
-| **27 rows** | star-schema.drawio.svg | Brazil's 26 states plus the Federal District, in `dim_state`. |
+| **27 rows** | star-schema.drawio.svg | Brazil's 26 states plus the Federal District, in `dim_state` (the report's `State`, with its region). |
 | **1 to \*** | star-schema.drawio.svg | One dimension row links to many fact rows: one day has many instalments. |
-| **99,441 rows** | star-schema.drawio.svg | Orders in `dim_orders`: one row per order, including the one order that has no payment in the file. |
 | **3 rows** | star-schema.drawio.svg | Statuses in `dim_instalment_status`: Received, Due and Never paid. |
-| **5 rows** | star-schema.drawio.svg | Regions in `dim_region`; each state belongs to one. |
 | **51,338 of 76,795 in 2 to 24 instalments** | mental-model.svg | 76,795 credit card payments; 51,338 of them were split into 2 or more instalments, up to 24. |
 | **BRL 12.5M, 2.87M, 379k, 218k** | mental-model.svg | Total paid by credit card, boleto, voucher and debit card (all statuses, so slightly more than the received shares above). |
 | **1 to 6** | how-it-works.svg | The six layers: Bronze, Silver, Gold, Semantic, Analytical, Reporting. |
